@@ -1,0 +1,28 @@
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════ -->
+<footer style="
+  margin-top: auto; padding: 20px 24px;
+  border-top: 1px solid rgba(245,197,66,0.12);
+  text-align: center; font-size: 11px; color: var(--text-secondary);
+  background: rgba(10,11,18,0.6);
+">
+  DropStorm &copy; 2024 — Открывай кейсы, выигрывай скины
+  <span style="margin: 0 12px; opacity:0.3;">|</span>
+  <a href="#" style="color: var(--text-secondary); text-decoration: none;">Поддержка</a>
+  <span style="margin: 0 12px; opacity:0.3;">|</span>
+  <a href="#" style="color: var(--text-secondary); text-decoration: none;">Условия</a>
+</footer>
+
+</div><!-- /page-wrapper -->
+
+<!-- Toast container -->
+<div class="toasts" id="toasts"></div>
+
+<!-- Main JS -->
+<script src="/js/main.js"></script>
+<% if (typeof extraJs !== 'undefined') { %>
+  <script src="<%= extraJs %>"></script>
+<% } %>
+</body>
+</html>

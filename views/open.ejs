@@ -1,0 +1,292 @@
+<%- include('partials/header', { page: 'home', pageTitle: (typeof caseData !== 'undefined' ? caseData.name : 'Открытие кейса') + ' — DropStorm' }) %>
+
+<main class="page-content">
+  <%
+    const c = typeof caseData !== 'undefined' ? caseData : {
+      id: 1, name: 'Молния', price: 1.99, emoji: '⚡', description: 'Испытай удачу и забери самые редкие скины!',
+      itemCount: 30,
+      items: [
+        { gun:'★ Butterfly Knife', skin:'Doppler',         rarity:'legendary', pct:'1.00', emoji:'🗡️' },
+        { gun:'★ Karambit',        skin:'Marble Fade',     rarity:'legendary', pct:'1.20', emoji:'🗡️' },
+        { gun:'AWP',               skin:'Dragon Lore',     rarity:'legendary', pct:'1.50', emoji:'🔫' },
+        { gun:'M4A4',              skin:'Howl',            rarity:'legendary', pct:'2.00', emoji:'🔫' },
+        { gun:'AK-47',             skin:'Wild Lotus',      rarity:'legendary', pct:'2.50', emoji:'🔫' },
+        { gun:'USP-S',             skin:'Kill Confirmed',  rarity:'epic',      pct:'3.00', emoji:'🔫' },
+        { gun:'Desert Eagle',      skin:'Blaze',           rarity:'epic',      pct:'4.00', emoji:'🔫' },
+        { gun:'Glock-18',          skin:'Water Elemental', rarity:'epic',      pct:'4.00', emoji:'🔫' },
+        { gun:'AK-47',             skin:'Neon Rider',      rarity:'rare',      pct:'5.00', emoji:'🔫' },
+        { gun:'M4A1-S',            skin:'Printstream',     rarity:'rare',      pct:'5.00', emoji:'🔫' },
+        { gun:'★ Flip Knife',      skin:'Tiger Tooth',     rarity:'rare',      pct:'7.00', emoji:'🗡️' },
+        { gun:'M4A1-S',            skin:'Guardian',        rarity:'uncommon',  pct:'8.00', emoji:'🔫' },
+        { gun:'P90',               skin:'Asiimov',         rarity:'uncommon',  pct:'8.00', emoji:'🔫' },
+        { gun:'UMP-45',            skin:'Primal Saber',    rarity:'uncommon',  pct:'10.00',emoji:'🔫' },
+        { gun:'Five-SeveN',        skin:'Monkey Business', rarity:'common',    pct:'12.00',emoji:'🔫' },
+        { gun:'Tec-9',             skin:'Red Quartz',      rarity:'common',    pct:'30.00',emoji:'🔫' },
+      ]
+    };
+    const rarityLabels = { legendary:'Легендарное', epic:'Эпическое', rare:'Редкое', uncommon:'Необычное', common:'Обычное' };
+    const rarityClass  = { legendary:'legend', epic:'epic', rare:'rare', uncommon:'uncommon', common:'common' };
+  %>
+
+  <div class="open-layout">
+
+    <!-- ── Sidebar ── -->
+    <aside class="open-sidebar">
+      <a href="/" class="open-back">← Назад к кейсам</a>
+
+      <div class="case-info-card">
+        <div class="case-info-title">О Кейсе</div>
+        <div class="case-info-desc"><%= c.description || 'Испытай удачу и забери самые редкие скины!' %></div>
+        <div class="case-info-row">
+          <span class="label">Количество предметов:</span>
+          <span class="val"><%= c.itemCount || c.items.length %></span>
+        </div>
+        <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-secondary); margin-top:12px; margin-bottom:10px;">Редкости в кейсе:</div>
+        <ul class="rarity-list">
+          <li class="rarity-item"><div class="rarity-bar legend"></div><span class="rarity-name legend">Легендарное</span><span class="rarity-pct">1%</span></li>
+          <li class="rarity-item"><div class="rarity-bar epic"></div><span class="rarity-name epic">Эпическое</span><span class="rarity-pct">4%</span></li>
+          <li class="rarity-item"><div class="rarity-bar rare"></div><span class="rarity-name rare">Редкое</span><span class="rarity-pct">15%</span></li>
+          <li class="rarity-item"><div class="rarity-bar uncommon"></div><span class="rarity-name uncommon">Необычное</span><span class="rarity-pct">30%</span></li>
+          <li class="rarity-item"><div class="rarity-bar common"></div><span class="rarity-name">Обычное</span><span class="rarity-pct">50%</span></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <div class="open-main">
+
+      <!-- Case header -->
+      <div class="open-case-header">
+        <h1 class="open-case-name"><%= c.name %></h1>
+        <a href="#" class="open-fav-btn">♡ В избранное</a>
+      </div>
+
+      <!-- Case image / won item area -->
+      <div id="case-display">
+        <!-- Default: show case -->
+        <div id="case-preview" style="text-align:center; padding: 20px 0;">
+          <div class="open-case-img-wrap">
+            <div class="open-case-glow"></div>
+            <% if (c.image) { %>
+              <img src="<%= c.image %>" class="open-case-img" alt="<%= c.name %>" />
+            <% } else { %>
+              <div class="open-case-img-ph"><%= c.emoji || '📦' %></div>
+            <% } %>
+          </div>
+          <div class="open-case-price">$<%= c.price.toFixed(2) %></div>
+
+          <!-- Qty tabs -->
+          <div style="margin-bottom:12px;">
+            <div style="font-size:11px; color:var(--text-secondary); margin-bottom:8px;">Выберите количество открытий</div>
+            <div class="qty-tabs" style="justify-content:center;">
+              <button class="qty-tab active" data-qty="1">x1</button>
+              <button class="qty-tab" data-qty="2">x2</button>
+              <button class="qty-tab" data-qty="3">x3</button>
+              <button class="qty-tab" data-qty="5">x5</button>
+              <button class="qty-tab" data-qty="10">x10</button>
+            </div>
+          </div>
+
+          <!-- Open button + quick toggle -->
+          <div style="display:flex; align-items:center; justify-content:center; gap:16px; flex-wrap:wrap;">
+            <button class="btn btn-gold btn-lg" id="open-btn" onclick="startOpen()">
+              ⚡ Открыть кейс за $<span id="open-price"><%= c.price.toFixed(2) %></span>
+            </button>
+            <div class="quick-toggle">
+              <input type="checkbox" id="quick-toggle" class="toggle-input" />
+              <label for="quick-toggle" class="toggle-label">
+                ⚡ Быстрое открытие
+                <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roulette (shown during opening) -->
+        <div id="roulette-section" style="display:none;">
+          <div class="roulette-section">
+            <div class="roulette-header">
+              <span class="roulette-title">🎰 Открываем кейс...</span>
+            </div>
+            <div class="roulette-wrap" id="roulette-wrap">
+              <div class="roulette-pointer"></div>
+              <div class="roulette-track" id="roulette-track"></div>
+            </div>
+            <div class="roulette-status" id="roulette-status">
+              <div class="roulette-spinner"></div>
+              <span>Открываем...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Won item display -->
+        <div id="won-display" style="display:none;"></div>
+      </div>
+
+      <!-- Case contents -->
+      <div class="open-items-section">
+        <div class="open-items-title">
+          <% if (document && document.getElementById && document.getElementById('won-display') && document.getElementById('won-display').style.display !== 'none') { %>
+            Содержимое кейса
+          <% } else { %>
+            <%= typeof wonItem !== 'undefined' ? 'Содержимое кейса' : 'Возможные предметы' %>
+          <% } %>
+          <%- typeof wonItem !== 'undefined' ? 'Содержимое кейса' : 'Возможные предметы' %>
+        </div>
+        <div class="open-items-grid">
+          <% c.items.forEach(function(item) { %>
+          <div class="open-item-card" style="border-color: rgba(245,197,66,0.1);">
+            <div class="oi-ph"><%= item.emoji || '🔫' %></div>
+            <div class="oi-gun"><%= item.gun %></div>
+            <div class="oi-name" style="color: var(--rarity-<%= rarityClass[item.rarity] || 'common' %>)"><%= item.skin %></div>
+            <div class="oi-pct"><%= item.pct %>%</div>
+          </div>
+          <% }) %>
+        </div>
+        <div style="text-align:center; margin-top:16px;">
+          <button class="btn btn-ghost btn-sm">ℹ️ Проверить шансы дропа</button>
+        </div>
+      </div>
+
+    </div><!-- /open-main -->
+  </div><!-- /open-layout -->
+</main>
+
+<%- include('partials/footer') %>
+<div class="flash-overlay" id="flash-overlay" style="display:none; animation:none;"></div>
+
+<script>
+const CASE_PRICE  = <%= c.price %>;
+const CASE_ITEMS  = <%- JSON.stringify(c.items) %>;
+let   openQty     = 1;
+let   isOpening   = false;
+
+const rarityColors = {
+  legendary: 'var(--rarity-legend)',
+  epic:      'var(--rarity-epic)',
+  rare:      'var(--rarity-rare)',
+  uncommon:  'var(--rarity-uncommon)',
+  common:    'var(--rarity-common)',
+};
+const rarityRu = {
+  legendary: 'Легендарное', epic: 'Эпическое',
+  rare: 'Редкое', uncommon: 'Необычное', common: 'Обычное'
+};
+
+// Qty tabs
+document.querySelectorAll('.qty-tab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.qty-tab').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    openQty = parseInt(this.dataset.qty);
+    document.getElementById('open-price').textContent = (CASE_PRICE * openQty).toFixed(2);
+  });
+});
+
+function pickWinner() {
+  const roll = Math.random() * 100;
+  let cum = 0;
+  for (const item of CASE_ITEMS) {
+    cum += parseFloat(item.pct);
+    if (roll <= cum) return item;
+  }
+  return CASE_ITEMS[CASE_ITEMS.length - 1];
+}
+
+function buildRouletteItems(winner) {
+  const track = document.getElementById('roulette-track');
+  track.style.transition = 'none';
+  track.style.transform  = 'translateX(0)';
+  track.innerHTML = '';
+  const total = 52;
+  for (let i = 0; i < total; i++) {
+    const item = i === 38 ? winner : CASE_ITEMS[Math.floor(Math.random() * CASE_ITEMS.length)];
+    const el   = document.createElement('div');
+    el.className = 'roulette-item';
+    el.style.borderColor = rarityColors[item.rarity];
+    el.innerHTML = `
+      <div class="item-img-ph" style="background:linear-gradient(135deg,#1e2030,#2a2c3e); height:55px; display:flex; align-items:center; justify-content:center; font-size:22px; border-radius:6px;">${item.emoji||'🔫'}</div>
+      <div class="roulette-item-gun">${item.gun}</div>
+      <div class="roulette-item-name" style="color:${rarityColors[item.rarity]}">${item.skin}</div>
+    `;
+    track.appendChild(el);
+  }
+}
+
+function showFlash() {
+  const o = document.getElementById('flash-overlay');
+  o.style.display = 'block';
+  o.style.animation = 'caseOpenFlash 1.2s ease forwards';
+  setTimeout(() => { o.style.display='none'; o.style.animation='none'; }, 1300);
+}
+
+function showWonItem(item) {
+  const rc  = item.rarity === 'legendary' ? 'legend' : item.rarity === 'epic' ? 'epic' : 'rare';
+  const col = rarityColors[item.rarity];
+  document.getElementById('won-display').innerHTML = `
+    <div class="won-item-display ${rc}" style="border-color:${col}; box-shadow: 0 0 40px ${col}40;">
+      <div class="won-label">🎉 Ваш выигрыш</div>
+      <div class="won-img-ph" style="background: linear-gradient(135deg, #1e2030, #2a2c3e);">
+        ${item.emoji || '🔫'}
+      </div>
+      <div style="font-size:22px; font-weight:900; margin-bottom:4px;">${item.gun}</div>
+      <div style="font-size:16px; font-weight:700; color:${col}; margin-bottom:4px;">${item.skin}</div>
+      <div class="won-rarity ${rc}">${rarityRu[item.rarity] || item.rarity}</div>
+      <div class="won-value">Стоимость: <span>$${(Math.random()*200+5).toFixed(2)}</span></div>
+      <div class="won-actions">
+        <button class="btn btn-ghost" onclick="retryOpen()">🔄 Попробовать ещё</button>
+        <button class="btn btn-gold" onclick="sellItem()">💰 Продать</button>
+        <button class="btn btn-outline" onclick="toInventory()">🎒 В инвентарь</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('won-display').style.display = 'block';
+}
+
+function startOpen() {
+  if (isOpening) return;
+  isOpening = true;
+  const quick = document.getElementById('quick-toggle').checked;
+
+  document.getElementById('case-preview').style.display  = 'none';
+  document.getElementById('won-display').style.display   = 'none';
+  document.getElementById('roulette-section').style.display = 'block';
+
+  showFlash();
+
+  const winner = pickWinner();
+  buildRouletteItems(winner);
+
+  if (quick) {
+    setTimeout(() => { finishOpen(winner); }, 500);
+  } else {
+    const wrap   = document.getElementById('roulette-wrap');
+    const itemW  = 116;
+    const center = wrap.offsetWidth / 2;
+    const offset = 38 * itemW - center + 55 + (Math.random() * 60 - 30);
+
+    setTimeout(() => {
+      const track = document.getElementById('roulette-track');
+      track.style.transition = 'transform 5.5s cubic-bezier(0.1, 0.2, 0.05, 1.0)';
+      track.style.transform  = `translateX(-${offset}px)`;
+    }, 200);
+
+    setTimeout(() => { finishOpen(winner); }, 6200);
+  }
+}
+
+function finishOpen(winner) {
+  document.getElementById('roulette-section').style.display = 'none';
+  showWonItem(winner);
+  showFlash();
+  showToast(`🎉 ${winner.gun} | ${winner.skin}`, 'success');
+  isOpening = false;
+}
+
+function retryOpen() {
+  document.getElementById('won-display').style.display  = 'none';
+  document.getElementById('case-preview').style.display = 'block';
+}
+function sellItem()    { showToast('💰 Предмет продан!', 'success'); retryOpen(); }
+function toInventory() { window.location = '/inventory'; }
+</script>

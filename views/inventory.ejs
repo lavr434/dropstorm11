@@ -1,0 +1,189 @@
+<%- include('partials/header', { page: 'inventory', pageTitle: 'Инвентарь — DropStorm' }) %>
+
+<main class="page-content">
+  <%
+    const inventoryItems = typeof items !== 'undefined' ? items : [
+      { id:1,  gun:'★ Butterfly Knife', skin:'Doppler',         rarity:'legendary', price:1520.00, emoji:'🗡️' },
+      { id:2,  gun:'★ Karambit',        skin:'Marble Fade',     rarity:'legendary', price:1200.50, emoji:'🗡️' },
+      { id:3,  gun:'AWP',               skin:'Dragon Lore',     rarity:'legendary', price:420.00,  emoji:'🔫' },
+      { id:4,  gun:'M4A4',              skin:'Howl',            rarity:'legendary', price:310.40,  emoji:'🔫' },
+      { id:5,  gun:'AK-47',             skin:'Wild Lotus',      rarity:'legendary', price:250.10,  emoji:'🔫' },
+      { id:6,  gun:'M4A1-S',            skin:'Printstream',     rarity:'epic',      price:180.00,  emoji:'🔫' },
+      { id:7,  gun:'Desert Eagle',      skin:'Blaze',           rarity:'epic',      price:135.60,  emoji:'🔫' },
+      { id:8,  gun:'USP-S',             skin:'Kill Confirmed',  rarity:'epic',      price:95.20,   emoji:'🔫' },
+      { id:9,  gun:'Glock-18',          skin:'Water Elemental', rarity:'rare',      price:65.40,   emoji:'🔫' },
+      { id:10, gun:'AK-47',             skin:'Neon Rider',      rarity:'rare',      price:42.30,   emoji:'🔫' },
+      { id:11, gun:'M4A1-S',            skin:'Guardian',        rarity:'uncommon',  price:32.10,   emoji:'🔫' },
+      { id:12, gun:'P90',               skin:'Asiimov',         rarity:'uncommon',  price:28.80,   emoji:'🔫' },
+      { id:13, gun:'SG 553',            skin:'Cyrex',           rarity:'uncommon',  price:25.40,   emoji:'🔫' },
+      { id:14, gun:'UMP-45',            skin:'Primal Saber',    rarity:'uncommon',  price:18.70,   emoji:'🔫' },
+      { id:15, gun:'Nova',              skin:'Hyper Beast',     rarity:'uncommon',  price:15.30,   emoji:'🔫' },
+      { id:16, gun:'FAMAS',             skin:'Roll Cage',       rarity:'common',    price:13.20,   emoji:'🔫' },
+      { id:17, gun:'Five-SeveN',        skin:'Monkey Business', rarity:'common',    price:9.80,    emoji:'🔫' },
+      { id:18, gun:'MP9',               skin:'Starlight Prot.', rarity:'common',    price:7.60,    emoji:'🔫' },
+      { id:19, gun:'MAC-10',            skin:'Neon Rider',      rarity:'common',    price:6.40,    emoji:'🔫' },
+      { id:20, gun:'Galil AR',          skin:'Eco',             rarity:'common',    price:4.20,    emoji:'🔫' },
+      { id:21, gun:'Tec-9',             skin:'Red Quartz',      rarity:'common',    price:3.10,    emoji:'🔫' },
+      { id:22, gun:'P250',              skin:'Muertos',         rarity:'common',    price:2.80,    emoji:'🔫' },
+      { id:23, gun:'MP7',               skin:'Bloodsport',      rarity:'common',    price:2.20,    emoji:'🔫' },
+      { id:24, gun:'Sawed-Off',         skin:'The Kraken',      rarity:'common',    price:1.60,    emoji:'🔫' },
+      { id:25, gun:'Desert Eagle',      skin:'Oxide Blaze',     rarity:'common',    price:1.10,    emoji:'🔫' },
+      { id:26, gun:'G3SG1',             skin:'VariCamo',        rarity:'common',    price:3.90,    emoji:'🔫' },
+      { id:27, gun:'PP-Bizon',          skin:'Sand Dashed',     rarity:'common',    price:0.90,    emoji:'🔫' },
+      { id:28, gun:'AUG',               skin:'Storm',           rarity:'common',    price:0.75,    emoji:'🔫' },
+    ];
+    const rarityClass = { legendary:'legendary', epic:'epic', rare:'rare', uncommon:'uncommon', common:'common' };
+    const rarityColor = {
+      legendary: 'var(--rarity-legend)',
+      epic:      'var(--rarity-epic)',
+      rare:      'var(--rarity-rare)',
+      uncommon:  'var(--rarity-uncommon)',
+      common:    'var(--rarity-common)',
+    };
+  %>
+
+  <!-- Header row -->
+  <div class="inventory-header">
+    <h1 class="inventory-title">Ваш Инвентарь</h1>
+    <span class="inventory-count"><%= inventoryItems.length %> предметов</span>
+
+    <div class="inventory-controls">
+      <!-- Search -->
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="search-input" placeholder="Поиск по предметам..." oninput="filterItems()" />
+      </div>
+
+      <!-- Filter by rarity -->
+      <select class="select-styled" id="rarity-filter" onchange="filterItems()">
+        <option value="">Все предметы</option>
+        <option value="legendary">Легендарные</option>
+        <option value="epic">Эпические</option>
+        <option value="rare">Редкие</option>
+        <option value="uncommon">Необычные</option>
+        <option value="common">Обычные</option>
+      </select>
+
+      <!-- Sort -->
+      <select class="select-styled" id="sort-select" onchange="filterItems()">
+        <option value="price-desc">Сортировка: Цена ↓</option>
+        <option value="price-asc">Сортировка: Цена ↑</option>
+        <option value="name">По названию</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Items grid -->
+  <div class="items-grid" id="items-grid">
+    <% inventoryItems.forEach(function(item) { %>
+    <div class="item-card <%= rarityClass[item.rarity] || 'common' %>"
+         data-rarity="<%= item.rarity %>"
+         data-price="<%= item.price %>"
+         data-name="<%= item.gun %> <%= item.skin %>"
+         onclick="selectItem(<%= item.id %>)"
+    >
+      <span class="item-price">$<%= item.price.toFixed(2) %></span>
+      <div class="item-img-wrap">
+        <% if (item.image) { %>
+          <img src="<%= item.image %>" alt="<%= item.gun %>" />
+        <% } else { %>
+          <div class="item-img-ph"><%= item.emoji || '🔫' %></div>
+        <% } %>
+      </div>
+      <div class="item-card-gun"><%= item.gun %></div>
+      <div class="item-card-name rarity-<%= item.rarity === 'legendary' ? 'legend' : item.rarity %>"><%= item.skin %></div>
+      <div class="item-actions">
+        <button class="btn btn-gold btn-sm" onclick="event.stopPropagation(); upgradeItem(<%= item.id %>)">Улучшить</button>
+        <button class="item-sell-btn" title="Продать" onclick="event.stopPropagation(); sellItem(<%= item.id %>, '<%= item.gun %> | <%= item.skin %>', <%= item.price %>)">🛒</button>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <button class="page-btn">‹</button>
+    <button class="page-btn active">1</button>
+    <button class="page-btn">2</button>
+    <button class="page-btn">3</button>
+    <button class="page-btn">›</button>
+  </div>
+
+</main>
+<%- include('partials/footer') %>
+
+<!-- Sell confirm modal -->
+<div class="modal-overlay" id="sell-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Продать предмет</span>
+      <button class="modal-close" onclick="closeModal('sell-modal')">✕</button>
+    </div>
+    <p style="font-size:14px; color:var(--text-secondary); margin-bottom:20px;">
+      Вы собираетесь продать <strong id="sell-item-name" style="color:var(--gold)"></strong>
+    </p>
+    <div style="font-size:28px; font-weight:900; color:var(--gold); margin-bottom:24px; text-align:center;">
+      $<span id="sell-item-price"></span>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-ghost btn-full" onclick="closeModal('sell-modal')">Отмена</button>
+      <button class="btn btn-gold btn-full" onclick="confirmSell()">💰 Продать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_ITEMS = <%- JSON.stringify(inventoryItems) %>;
+let currentSellId = null;
+
+function filterItems() {
+  const q      = document.getElementById('search-input').value.toLowerCase();
+  const rarity = document.getElementById('rarity-filter').value;
+  const sort   = document.getElementById('sort-select').value;
+
+  let filtered = ALL_ITEMS.filter(item => {
+    const nameMatch = (`${item.gun} ${item.skin}`).toLowerCase().includes(q);
+    const rarityMatch = !rarity || item.rarity === rarity;
+    return nameMatch && rarityMatch;
+  });
+
+  if (sort === 'price-desc') filtered.sort((a,b) => b.price - a.price);
+  else if (sort === 'price-asc') filtered.sort((a,b) => a.price - b.price);
+  else filtered.sort((a,b) => (a.gun+a.skin).localeCompare(b.gun+b.skin));
+
+  renderItems(filtered);
+}
+
+function renderItems(items) {
+  const rarityClass = { legendary:'legendary', epic:'epic', rare:'rare', uncommon:'uncommon', common:'common' };
+  const grid = document.getElementById('items-grid');
+  grid.innerHTML = items.map(item => `
+    <div class="item-card ${rarityClass[item.rarity]||'common'}" onclick="selectItem(${item.id})">
+      <span class="item-price">$${item.price.toFixed(2)}</span>
+      <div class="item-img-wrap"><div class="item-img-ph">${item.emoji||'🔫'}</div></div>
+      <div class="item-card-gun">${item.gun}</div>
+      <div class="item-card-name rarity-${item.rarity==='legendary'?'legend':item.rarity}">${item.skin}</div>
+      <div class="item-actions">
+        <button class="btn btn-gold btn-sm" onclick="event.stopPropagation(); upgradeItem(${item.id})">Улучшить</button>
+        <button class="item-sell-btn" title="Продать" onclick="event.stopPropagation(); sellItem(${item.id},'${item.gun} | ${item.skin}',${item.price})">🛒</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectItem(id) { /* Highlight or navigate to upgrade */ }
+
+function sellItem(id, name, price) {
+  currentSellId = id;
+  document.getElementById('sell-item-name').textContent  = name;
+  document.getElementById('sell-item-price').textContent = price.toFixed(2);
+  document.getElementById('sell-modal').classList.add('open');
+}
+function confirmSell() {
+  showToast('💰 Предмет продан!', 'success');
+  closeModal('sell-modal');
+  fetch(`/sell/${currentSellId}`, { method: 'POST' }).catch(()=>{});
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function upgradeItem(id) { window.location = '/upgrade?item=' + id; }
+</script>

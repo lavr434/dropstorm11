@@ -1,0 +1,327 @@
+<%- include('partials/header', { page: 'home', pageTitle: 'Кейсы CS2 — DropStorm' }) %>
+
+<main class="page-content">
+
+  <!-- ══ HERO ══ -->
+  <section class="hero-section">
+    <div class="hero-left">
+      <p class="hero-tag">Лучшие кейсы CS2</p>
+      <h1 class="hero-h1">Открой свой<span>Легендарный Дроп</span></h1>
+      <p class="hero-sub">Испытай удачу и забери самые редкие скины!</p>
+      <a href="#cases" class="btn btn-gold btn-lg">⚡ Открыть кейс</a>
+    </div>
+
+    <div class="hero-right">
+      <!-- Featured case carousel -->
+      <div class="cases-featured" id="featured-cases">
+        <%
+          const featuredCases = typeof cases !== 'undefined' ? cases.slice(0,5) : [
+            { id:1, name:'Штормовой Бриз', price:0.49,  emoji:'🌊', featured:false },
+            { id:2, name:'Молния',         price:1.99,  emoji:'⚡', featured:true  },
+            { id:3, name:'Грозовой Фронт', price:4.99,  emoji:'⛈️', featured:false },
+            { id:4, name:'Тайфун',         price:14.99, emoji:'🌀', featured:false },
+            { id:5, name:'Глаз Бури',      price:29.99, emoji:'👁️', featured:false },
+          ];
+        %>
+        <% featuredCases.forEach(function(c) { %>
+        <div class="case-card <%= c.featured ? 'featured' : '' %>" onclick="window.location='/open/<%= c.id %>'">
+          <% if (c.image) { %>
+            <img src="<%= c.image %>" alt="<%= c.name %>" class="case-card-img" />
+          <% } else { %>
+            <div class="case-card-img-placeholder"><%= c.emoji || '📦' %></div>
+          <% } %>
+          <div class="case-card-name"><%= c.name %></div>
+          <div class="case-card-price">$<%= c.price.toFixed(2) %></div>
+          <button class="btn btn-gold btn-sm btn-full">Открыть</button>
+        </div>
+        <% }) %>
+      </div>
+
+      <!-- Quantity tabs -->
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:16px;">
+        <button class="qty-tab active" data-qty="1">x1</button>
+        <button class="qty-tab" data-qty="2">x2</button>
+        <button class="qty-tab" data-qty="3">x3</button>
+        <button class="qty-tab" data-qty="5">x5</button>
+        <button class="qty-tab" data-qty="10">x10</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ ROULETTE ══ -->
+  <div class="roulette-section" id="roulette-section" style="display:none;">
+    <div class="roulette-header">
+      <span class="roulette-title">🎰 Рулетка Дропа</span>
+      <button class="btn btn-ghost btn-sm" id="roulette-close-btn">✕ Закрыть</button>
+    </div>
+    <div class="roulette-wrap" id="roulette-wrap">
+      <div class="roulette-pointer"></div>
+      <div class="roulette-track" id="roulette-track"></div>
+    </div>
+    <div class="roulette-status" id="roulette-status">
+      <div class="roulette-spinner"></div>
+      <span>Открываем...</span>
+    </div>
+  </div>
+
+  <!-- ══ ALL CASES GRID ══ -->
+  <section style="margin-top: 32px;" id="cases">
+    <div class="section-title">Все кейсы</div>
+    <div class="cases-grid">
+      <%
+        const allCases = typeof cases !== 'undefined' ? cases : [
+          { id:1, name:'Штормовой Бриз', price:0.49,  emoji:'🌊' },
+          { id:2, name:'Молния',         price:1.99,  emoji:'⚡' },
+          { id:3, name:'Грозовой Фронт', price:4.99,  emoji:'⛈️' },
+          { id:4, name:'Тайфун',         price:14.99, emoji:'🌀' },
+          { id:5, name:'Глаз Бури',      price:29.99, emoji:'👁️' },
+          { id:6, name:'Полярный Шторм', price:2.49,  emoji:'❄️' },
+          { id:7, name:'Огненный Дроп',  price:7.99,  emoji:'🔥' },
+          { id:8, name:'Призрачный Кейс',price:3.49,  emoji:'👻' },
+        ];
+      %>
+      <% allCases.forEach(function(c) { %>
+      <div class="case-grid-card" onclick="window.location='/open/<%= c.id %>'">
+        <% if (c.image) { %>
+          <img src="<%= c.image %>" alt="<%= c.name %>" class="case-card-img" />
+        <% } else { %>
+          <div class="case-card-img-placeholder" style="height:110px; font-size:44px;"><%= c.emoji || '📦' %></div>
+        <% } %>
+        <div class="case-card-name" style="font-size:13px; margin-bottom:6px;"><%= c.name %></div>
+        <div class="case-card-price" style="font-size:18px; margin-bottom:12px;">$<%= c.price.toFixed(2) %></div>
+        <button class="btn btn-gold btn-sm btn-full" onclick="event.stopPropagation(); openCase(<%= c.id %>, <%= c.price %>)">
+          ⚡ Открыть
+        </button>
+      </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- ══ WIDGETS ROW ══ -->
+  <div class="widgets-grid">
+
+    <!-- Daily bonus -->
+    <div class="widget-card">
+      <div class="widget-title">🎁 Ежедневный Бонус</div>
+      <div class="widget-sub">Получите бесплатные монеты каждые 24 часа</div>
+      <div class="bonus-amount">
+        +300 <span class="bonus-coin">🪙</span>
+      </div>
+      <div class="bonus-timer">
+        ⏱ <span id="bonus-timer">23:59:47</span>
+      </div>
+      <button class="btn btn-gold btn-sm" id="bonus-btn" onclick="claimBonus()">
+        Получить
+      </button>
+      <div class="bonus-img">📦</div>
+    </div>
+
+    <!-- Promo code -->
+    <div class="widget-card">
+      <div class="widget-title">🏷️ Промокод</div>
+      <div class="widget-sub">Введите промокод и получите бонус</div>
+      <div class="promo-input-wrap">
+        <input type="text" class="promo-input" id="promo-input" placeholder="Введите промокод" />
+        <button class="promo-btn" onclick="activatePromo()">›</button>
+      </div>
+      <div class="promo-codes">
+        <span class="promo-tag" onclick="fillPromo('STORM2024')">STORM2024 <span class="promo-bonus">+500</span></span>
+        <span class="promo-tag" onclick="fillPromo('THUNDER100')">THUNDER100 <span class="promo-bonus">+1000</span></span>
+      </div>
+    </div>
+
+    <!-- Quests widget -->
+    <div class="widget-card" style="cursor:pointer;" onclick="window.location='/quests'">
+      <div class="widget-title">⚔️ Задания</div>
+      <div class="widget-sub">Выполняйте задания и получайте награды</div>
+      <div class="quest-progress-wrap">
+        <div class="quest-progress-label">1 / 3 выполнено</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width: 33%"></div>
+        </div>
+      </div>
+      <button class="btn btn-gold btn-sm">Смотреть</button>
+      <div class="quest-img">🪖</div>
+    </div>
+
+  </div>
+
+  <!-- ══ STATS BAR ══ -->
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-icon">📦</div>
+      <div class="stat-num">345 678</div>
+      <div class="stat-label">Открыто кейсов</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">👥</div>
+      <div class="stat-num">128 765</div>
+      <div class="stat-label">Пользователей</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">🟢</div>
+      <div class="stat-num" id="stats-online">23 456</div>
+      <div class="stat-label">Онлайн</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">🎁</div>
+      <div class="stat-num">9 876 543</div>
+      <div class="stat-label">Выиграно скинов</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-num">4.8</div>
+      <div class="stat-label">Средний рейтинг</div>
+    </div>
+  </div>
+
+</main>
+
+<%- include('partials/footer') %>
+
+<!-- Flash overlay for case opening -->
+<div class="flash-overlay" id="flash-overlay" style="display:none; animation:none;"></div>
+
+<script>
+// ══ Quantity tab logic ══
+document.querySelectorAll('.qty-tab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.qty-tab').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    window.openQty = parseInt(this.dataset.qty);
+  });
+});
+window.openQty = 1;
+
+// ══ Roulette items pool ══
+const ROULETTE_POOL = [
+  { gun:'USP-S',          skin:'Printstream', rarity:'legend',   emoji:'🔫' },
+  { gun:'M4A1-S',         skin:'Guardian',    rarity:'uncommon', emoji:'🔫' },
+  { gun:'★ Flip Knife',   skin:'Tiger Tooth', rarity:'legend',   emoji:'🗡️' },
+  { gun:'AK-47',          skin:'Neon Rider',  rarity:'epic',     emoji:'🔫' },
+  { gun:'★ Butterfly',    skin:'Doppler',     rarity:'legend',   emoji:'🗡️' },
+  { gun:'AWP',            skin:'Dragon Lore', rarity:'legend',   emoji:'🔫' },
+  { gun:'M4A4',           skin:'Howl',        rarity:'legend',   emoji:'🔫' },
+  { gun:'★ Karambit',     skin:'Fade',        rarity:'legend',   emoji:'🗡️' },
+  { gun:'Desert Eagle',   skin:'Blaze',       rarity:'rare',     emoji:'🔫' },
+  { gun:'Glock-18',       skin:'Water Elemental', rarity:'uncommon', emoji:'🔫' },
+  { gun:'★ Sport Gloves', skin:'Vice',        rarity:'epic',     emoji:'🧤' },
+  { gun:'AK-47',          skin:'Vulcan',      rarity:'rare',     emoji:'🔫' },
+  { gun:'P90',            skin:'Asiimov',     rarity:'uncommon', emoji:'🔫' },
+  { gun:'UMP-45',         skin:'Primal Saber',rarity:'common',   emoji:'🔫' },
+];
+
+const rarityColors = {
+  legend:   'var(--rarity-legend)',
+  epic:     'var(--rarity-epic)',
+  rare:     'var(--rarity-rare)',
+  uncommon: 'var(--rarity-uncommon)',
+  common:   'var(--rarity-common)',
+};
+
+function buildRoulette(winnerIdx) {
+  const track = document.getElementById('roulette-track');
+  track.style.transition = 'none';
+  track.style.transform  = 'translateX(0)';
+  track.innerHTML = '';
+
+  const totalItems = 50;
+  const items = [];
+  for (let i = 0; i < totalItems; i++) {
+    // Insert winner at position 38
+    const item = i === 38 ? ROULETTE_POOL[winnerIdx] : ROULETTE_POOL[Math.floor(Math.random() * ROULETTE_POOL.length)];
+    items.push(item);
+
+    const el = document.createElement('div');
+    el.className = 'roulette-item';
+    el.style.borderColor = rarityColors[item.rarity];
+    el.innerHTML = `
+      <div class="item-img-ph" style="background: linear-gradient(135deg, #1e2030, #2a2c3e);">${item.emoji}</div>
+      <div class="roulette-item-gun">${item.gun}</div>
+      <div class="roulette-item-name" style="color:${rarityColors[item.rarity]}">${item.skin}</div>
+    `;
+    track.appendChild(el);
+  }
+  return items[38];
+}
+
+function flash() {
+  const overlay = document.getElementById('flash-overlay');
+  overlay.style.display = 'block';
+  overlay.style.animation = 'caseOpenFlash 1.2s ease forwards';
+  setTimeout(() => { overlay.style.display = 'none'; overlay.style.animation = 'none'; }, 1300);
+}
+
+function openCase(caseId, price) {
+  const section = document.getElementById('roulette-section');
+  section.style.display = 'block';
+  section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  const statusEl = document.getElementById('roulette-status');
+  statusEl.innerHTML = '<div class="roulette-spinner"></div><span>Открываем...</span>';
+
+  document.querySelectorAll('.roulette-item').forEach(el => el.classList.remove('winner'));
+
+  const winnerIdx = Math.floor(Math.random() * ROULETTE_POOL.length);
+  const winner = buildRoulette(winnerIdx);
+
+  flash();
+
+  // Animate roulette
+  const itemW = 116; // 110px + 6px gap
+  const offset = 38 * itemW - (document.getElementById('roulette-wrap').offsetWidth / 2 - 55) + Math.random() * 40 - 20;
+
+  setTimeout(() => {
+    const track = document.getElementById('roulette-track');
+    track.style.transition = 'transform 5.5s cubic-bezier(0.1, 0.2, 0.05, 1.0)';
+    track.style.transform  = `translateX(-${offset}px)`;
+  }, 200);
+
+  // After spin ends
+  setTimeout(() => {
+    statusEl.innerHTML = `<span style="color:var(--gold)">🎉 Выпало: ${winner.gun} | ${winner.skin}</span>`;
+    // Mark winner
+    const items = document.querySelectorAll('.roulette-item');
+    if (items[38]) items[38].classList.add('winner');
+    showToast(`🎉 Вы выиграли: ${winner.gun} | ${winner.skin}`, 'success');
+  }, 6000);
+}
+
+document.getElementById('roulette-close-btn').addEventListener('click', () => {
+  document.getElementById('roulette-section').style.display = 'none';
+});
+
+// ══ Bonus timer countdown ══
+function updateBonusTimer() {
+  const el = document.getElementById('bonus-timer');
+  if (!el) return;
+  const stored = localStorage.getItem('bonusEndTime');
+  if (!stored) return;
+  const end = parseInt(stored);
+  const diff = end - Date.now();
+  if (diff <= 0) { el.textContent = 'Доступен!'; document.getElementById('bonus-btn').textContent = 'Получить'; return; }
+  const h = Math.floor(diff/3600000).toString().padStart(2,'0');
+  const m = Math.floor((diff%3600000)/60000).toString().padStart(2,'0');
+  const s = Math.floor((diff%60000)/1000).toString().padStart(2,'0');
+  el.textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateBonusTimer, 1000);
+updateBonusTimer();
+
+function claimBonus() {
+  const end = localStorage.getItem('bonusEndTime');
+  if (end && Date.now() < parseInt(end)) { showToast('Бонус уже получен! Ждите следующего раза.', 'error'); return; }
+  localStorage.setItem('bonusEndTime', Date.now() + 86400000);
+  showToast('🪙 Получено +300 монет!', 'success');
+  updateBonusTimer();
+}
+
+function fillPromo(code) { document.getElementById('promo-input').value = code; }
+function activatePromo() {
+  const val = document.getElementById('promo-input').value.trim().toUpperCase();
+  if (!val) return;
+  if (val === 'STORM2024')  { showToast('✅ Промокод активирован! +500 монет', 'success'); }
+  else if (val === 'THUNDER100') { showToast('✅ Промокод активирован! +1000 монет', 'success'); }
+  else { showToast('❌ Неверный промокод', 'error'); }
+}
+</script>

@@ -1,0 +1,89 @@
+<%- include('partials/header', { page: 'history', pageTitle: 'История — DropStorm' }) %>
+
+<main class="page-content">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+    <h1 style="font-size:26px; font-weight:900; text-transform:uppercase;">📜 История</h1>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <select class="select-styled" id="hist-filter" onchange="filterHistory()">
+        <option value="">Все действия</option>
+        <option value="open">Открытия</option>
+        <option value="upgrade">Апгрейды</option>
+        <option value="bonus">Бонусы</option>
+        <option value="sell">Продажи</option>
+        <option value="wheel">Колесо</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="exportHistory()">⬇️ Экспорт</button>
+    </div>
+  </div>
+
+  <%
+    const historyEvents = typeof history !== 'undefined' ? history : [
+      { id:1,  type:'open',    icon:'📦', desc:'Открыт кейс «Молния»',          item:'AK-47 | Neon Rider',   val:'+$42.30',  valClass:'positive', time:'2 мин назад'  },
+      { id:2,  type:'upgrade', icon:'⚡', desc:'Апгрейд успешен',               item:'M4A4 | Howl',          val:'+$180.00', valClass:'positive', time:'15 мин назад' },
+      { id:3,  type:'upgrade', icon:'⚡', desc:'Апгрейд провален',              item:'USP-S | Printstream',  val:'-$32.00',  valClass:'negative', time:'22 мин назад' },
+      { id:4,  type:'open',    icon:'📦', desc:'Открыт кейс «Тайфун»',          item:'Glock-18 | Wasteland', val:'+$4.20',   valClass:'positive', time:'1 ч назад'    },
+      { id:5,  type:'sell',    icon:'🛒', desc:'Продан предмет',                 item:'P90 | Asiimov',        val:'+$28.80',  valClass:'positive', time:'1 ч назад'    },
+      { id:6,  type:'bonus',   icon:'🎁', desc:'Ежедневный бонус получен',      item:'+300 монет',           val:'+$3.00',   valClass:'positive', time:'3 ч назад'    },
+      { id:7,  type:'wheel',   icon:'🎡', desc:'Вращение колеса фортуны',       item:'$10.00',               val:'+$10.00',  valClass:'positive', time:'4 ч назад'    },
+      { id:8,  type:'open',    icon:'📦', desc:'Открыт кейс «Штормовой Бриз»', item:'Nova | Hyper Beast',   val:'+$15.30',  valClass:'positive', time:'5 ч назад'    },
+      { id:9,  type:'upgrade', icon:'⚡', desc:'Апгрейд провален',              item:'AK-47 | Redline',      val:'-$18.00',  valClass:'negative', time:'6 ч назад'    },
+      { id:10, type:'bonus',   icon:'🏷️', desc:'Активирован промокод',         item:'STORM2024',            val:'+$5.00',   valClass:'positive', time:'8 ч назад'    },
+      { id:11, type:'open',    icon:'📦', desc:'Открыт кейс «Глаз Бури»',      item:'★ Karambit | Fade',   val:'+$1201.00',valClass:'positive', time:'1 д назад'    },
+      { id:12, type:'sell',    icon:'🛒', desc:'Продан предмет',                item:'Desert Eagle | Blaze', val:'+$135.60', valClass:'positive', time:'1 д назад'    },
+    ];
+  %>
+
+  <!-- Stats row -->
+  <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px;">
+    <% const stats = [
+      { label:'Всего действий', val: historyEvents.length, icon:'📊' },
+      { label:'Открыто кейсов', val: historyEvents.filter(e=>e.type==='open').length, icon:'📦' },
+      { label:'Апгрейдов', val: historyEvents.filter(e=>e.type==='upgrade').length, icon:'⚡' },
+      { label:'Продано', val: historyEvents.filter(e=>e.type==='sell').length, icon:'🛒' },
+    ]; %>
+    <% stats.forEach(function(s) { %>
+    <div style="background:var(--bg-card); border:1px solid rgba(255,255,255,0.06); border-radius:var(--radius); padding:16px; text-align:center;">
+      <div style="font-size:20px; margin-bottom:4px;"><%= s.icon %></div>
+      <div style="font-size:24px; font-weight:900; color:var(--gold);"><%= s.val %></div>
+      <div style="font-size:11px; color:var(--text-secondary);"><%= s.label %></div>
+    </div>
+    <% }) %>
+  </div>
+
+  <!-- History list -->
+  <div class="history-list" id="history-list">
+    <% historyEvents.forEach(function(e) { %>
+    <div class="history-item" data-type="<%= e.type %>">
+      <div class="history-icon <%= e.type %>">
+        <span style="font-size:16px;"><%= e.icon %></span>
+      </div>
+      <div class="history-info">
+        <div class="history-desc"><%= e.desc %></div>
+        <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;"><%= e.item %></div>
+      </div>
+      <div style="text-align:right;">
+        <div class="history-val <%= e.valClass %>"><%= e.val %></div>
+        <div class="history-time" style="margin-top:2px;"><%= e.time %></div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+  <!-- Load more -->
+  <div style="text-align:center; margin-top:20px;">
+    <button class="btn btn-ghost" onclick="loadMore()">Загрузить ещё</button>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
+
+<script>
+function filterHistory() {
+  const filter = document.getElementById('hist-filter').value;
+  document.querySelectorAll('.history-item').forEach(el => {
+    el.style.display = (!filter || el.dataset.type === filter) ? 'flex' : 'none';
+  });
+}
+function loadMore() { showToast('Загрузка истории...', 'success'); }
+function exportHistory() { showToast('📥 Экспорт недоступен в демо-режиме', 'error'); }
+</script>

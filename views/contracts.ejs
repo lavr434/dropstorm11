@@ -1,0 +1,287 @@
+<%- include('partials/header', { page: 'contracts', pageTitle: 'Контракты — DropStorm' }) %>
+
+<main class="page-content">
+  <div style="text-align:center; margin-bottom:28px;">
+    <h1 style="font-size:28px; font-weight:900; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">📋 Контракты</h1>
+    <p style="font-size:12px; font-weight:700; color:var(--gold); letter-spacing:2px; text-transform:uppercase;">Обменяй 10 предметов на один лучше</p>
+  </div>
+
+  <%
+    const inventoryItems = typeof items !== 'undefined' ? items : [
+      { id:1,  gun:'USP-S',      skin:'Kill Confirmed',  rarity:'epic',      price:95.20,  emoji:'🔫' },
+      { id:2,  gun:'AK-47',      skin:'Neon Rider',      rarity:'rare',      price:42.30,  emoji:'🔫' },
+      { id:3,  gun:'Glock-18',   skin:'Water Elemental', rarity:'rare',      price:65.40,  emoji:'🔫' },
+      { id:4,  gun:'M4A1-S',     skin:'Guardian',        rarity:'uncommon',  price:32.10,  emoji:'🔫' },
+      { id:5,  gun:'P90',        skin:'Asiimov',         rarity:'uncommon',  price:28.80,  emoji:'🔫' },
+      { id:6,  gun:'Nova',       skin:'Hyper Beast',     rarity:'uncommon',  price:15.30,  emoji:'🔫' },
+      { id:7,  gun:'FAMAS',      skin:'Roll Cage',       rarity:'common',    price:13.20,  emoji:'🔫' },
+      { id:8,  gun:'Five-SeveN', skin:'Monkey Business', rarity:'common',    price:9.80,   emoji:'🔫' },
+      { id:9,  gun:'MP9',        skin:'Starlight Prot.', rarity:'common',    price:7.60,   emoji:'🔫' },
+      { id:10, gun:'MAC-10',     skin:'Neon Rider',      rarity:'common',    price:6.40,   emoji:'🔫' },
+      { id:11, gun:'Galil AR',   skin:'Eco',             rarity:'common',    price:4.20,   emoji:'🔫' },
+      { id:12, gun:'Tec-9',      skin:'Red Quartz',      rarity:'common',    price:3.10,   emoji:'🔫' },
+    ];
+    const rarityColor = {
+      legendary:'var(--rarity-legend)', epic:'var(--rarity-epic)',
+      rare:'var(--rarity-rare)', uncommon:'var(--rarity-uncommon)', common:'var(--rarity-common)'
+    };
+    const rarityRu = {
+      legendary:'Легендарный', epic:'Эпический',
+      rare:'Редкий', uncommon:'Необычный', common:'Обычный'
+    };
+  %>
+
+  <div style="display:grid; grid-template-columns:1fr 320px; gap:24px;">
+
+    <!-- LEFT: contract builder -->
+    <div>
+      <!-- Slots area -->
+      <div class="glass" style="padding:24px; margin-bottom:20px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+          <div class="section-title" style="margin-bottom:0;">Выбранные предметы</div>
+          <div style="font-size:13px; color:var(--text-secondary);">
+            <span id="selected-count" style="color:var(--gold); font-weight:800;">0</span> / 10
+          </div>
+        </div>
+
+        <!-- 10 slots -->
+        <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:20px;" id="contract-slots">
+          <% for(let i=0;i<10;i++) { %>
+          <div class="contract-slot" id="slot-<%= i %>" style="
+            height:80px; border-radius:10px; border:1px dashed rgba(245,197,66,0.2);
+            background:rgba(255,255,255,0.02); display:flex; flex-direction:column;
+            align-items:center; justify-content:center; font-size:24px; cursor:pointer;
+            transition:all 0.2s; position:relative;
+          " onclick="removeFromSlot(<%= i %>)">
+            <span style="color:rgba(255,255,255,0.1); font-size:28px;">+</span>
+          </div>
+          <% } %>
+        </div>
+
+        <!-- Progress bar -->
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px; color:var(--text-secondary); margin-bottom:6px; display:flex; justify-content:space-between;">
+            <span>Прогресс</span>
+            <span id="progress-label">0 из 10 предметов</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="contract-progress" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Total value + result -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;">
+          <div style="background:rgba(255,255,255,0.04); border-radius:10px; padding:14px; text-align:center;">
+            <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:4px;">Стоимость предметов</div>
+            <div style="font-size:22px; font-weight:900; color:var(--gold);" id="contract-value">$0.00</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.04); border-radius:10px; padding:14px; text-align:center;">
+            <div style="font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:4px;">Возможный результат</div>
+            <div style="font-size:22px; font-weight:900; color:var(--rarity-epic);" id="contract-result">—</div>
+          </div>
+        </div>
+
+        <button class="btn btn-gold btn-full btn-lg" id="contract-btn" onclick="executeContract()" disabled
+          style="opacity:0.5; cursor:not-allowed;">
+          📋 Создать контракт
+        </button>
+      </div>
+
+      <!-- Inventory to pick from -->
+      <div class="glass" style="padding:20px;">
+        <div class="section-title">Ваш инвентарь</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:8px;" id="inv-pick-grid">
+          <% inventoryItems.forEach(function(item) { %>
+          <div class="mini-item" onclick="addToContract(<%= JSON.stringify(item) %>)"
+            style="cursor:pointer; position:relative; border:1px solid <%= rarityColor[item.rarity] %>30;"
+            id="inv-item-<%= item.id %>">
+            <div style="font-size:9px; color:var(--gold); font-weight:800; text-align:right; margin-bottom:2px;">$<%= item.price.toFixed(2) %></div>
+            <div style="height:50px; display:flex; align-items:center; justify-content:center; font-size:22px;"><%= item.emoji %></div>
+            <div style="font-size:9px; font-weight:800; color:<%= rarityColor[item.rarity] %>;"><%= item.skin %></div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: result preview -->
+    <div>
+      <div class="glass" style="padding:24px; margin-bottom:16px;">
+        <div class="section-title">Результат контракта</div>
+        <div id="result-preview" style="
+          min-height:200px; display:flex; flex-direction:column; align-items:center;
+          justify-content:center; gap:12px; color:var(--text-secondary);
+        ">
+          <span style="font-size:40px;">🎁</span>
+          <span style="font-size:12px; font-weight:600; text-align:center;">Добавьте 10 предметов одной редкости для создания контракта</span>
+        </div>
+      </div>
+
+      <!-- Rarity info cards -->
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <% const contracts = [
+          { from:'Обычный',  to:'Необычный', color:'var(--rarity-uncommon)', fromC:'var(--rarity-common)' },
+          { from:'Необычный',to:'Редкий',    color:'var(--rarity-rare)',     fromC:'var(--rarity-uncommon)' },
+          { from:'Редкий',   to:'Эпический', color:'var(--rarity-epic)',     fromC:'var(--rarity-rare)' },
+          { from:'Эпический',to:'Легендарный',color:'var(--rarity-legend)', fromC:'var(--rarity-epic)' },
+        ]; %>
+        <% contracts.forEach(function(c) { %>
+        <div style="
+          background:rgba(16,18,28,0.8); border:1px solid rgba(255,255,255,0.06);
+          border-radius:10px; padding:12px 14px;
+          display:flex; align-items:center; justify-content:space-between;
+          font-size:12px; font-weight:700;
+        ">
+          <span style="color:<%= c.fromC %>"><%= c.from %> ×10</span>
+          <span style="color:var(--text-secondary); font-size:16px;">→</span>
+          <span style="color:<%= c.color %>">1 <%= c.to %></span>
+        </div>
+        <% }) %>
+      </div>
+
+      <!-- Warning -->
+      <div style="
+        margin-top:16px; padding:14px 16px; border-radius:10px;
+        background:rgba(255,123,66,0.08); border:1px solid rgba(255,123,66,0.2);
+        font-size:11px; color:var(--text-secondary); line-height:1.6;
+      ">
+        ⚠️ <strong style="color:var(--orange);">Внимание:</strong> Контракт необратим. Все 10 предметов будут удалены из инвентаря.
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+</main>
+
+<%- include('partials/footer') %>
+
+<div class="modal-overlay" id="contract-result-modal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:64px; margin-bottom:16px;">🎁</div>
+    <div style="font-size:14px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:8px;">Контракт выполнен!</div>
+    <div style="font-size:24px; font-weight:900; margin-bottom:4px;" id="cr-item-name">AK-47</div>
+    <div style="font-size:16px; font-weight:700; margin-bottom:20px;" id="cr-item-skin"></div>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="btn btn-ghost" onclick="document.getElementById('contract-result-modal').classList.remove('open')">Закрыть</button>
+      <button class="btn btn-gold" onclick="window.location='/inventory'">🎒 В инвентарь</button>
+    </div>
+  </div>
+</div>
+
+<div class="flash-overlay" id="flash-overlay" style="display:none;animation:none;"></div>
+
+<script>
+const ALL_INV = <%- JSON.stringify(inventoryItems) %>;
+let selectedItems = [];
+const MAX_SLOTS = 10;
+
+function addToContract(item) {
+  if (selectedItems.length >= MAX_SLOTS) { showToast('Уже выбрано 10 предметов!','error'); return; }
+  if (selectedItems.find(i => i.id === item.id)) { showToast('Этот предмет уже выбран','error'); return; }
+  selectedItems.push(item);
+  renderSlots();
+  updateContractUI();
+  document.getElementById(`inv-item-${item.id}`).style.opacity = '0.4';
+  document.getElementById(`inv-item-${item.id}`).style.pointerEvents = 'none';
+}
+
+function removeFromSlot(idx) {
+  if (!selectedItems[idx]) return;
+  const item = selectedItems[idx];
+  selectedItems.splice(idx, 1);
+  const el = document.getElementById(`inv-item-${item.id}`);
+  if (el) { el.style.opacity = '1'; el.style.pointerEvents = ''; }
+  renderSlots();
+  updateContractUI();
+}
+
+function renderSlots() {
+  for (let i = 0; i < MAX_SLOTS; i++) {
+    const slot = document.getElementById(`slot-${i}`);
+    const item = selectedItems[i];
+    if (item) {
+      slot.innerHTML = `
+        <button onclick="event.stopPropagation(); removeFromSlot(${i})" style="
+          position:absolute; top:3px; right:3px; width:16px; height:16px;
+          background:rgba(239,68,68,0.8); border:none; border-radius:50%; color:#fff;
+          font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:5;
+        ">✕</button>
+        <div style="font-size:20px;">${item.emoji}</div>
+        <div style="font-size:8px; font-weight:800; color:var(--gold); margin-top:2px;">$${item.price.toFixed(2)}</div>
+      `;
+      slot.style.borderColor = 'rgba(245,197,66,0.4)';
+      slot.style.background  = 'rgba(245,197,66,0.06)';
+    } else {
+      slot.innerHTML = '<span style="color:rgba(255,255,255,0.1); font-size:28px;">+</span>';
+      slot.style.borderColor = 'rgba(245,197,66,0.2)';
+      slot.style.background  = 'rgba(255,255,255,0.02)';
+    }
+  }
+}
+
+function updateContractUI() {
+  const count = selectedItems.length;
+  document.getElementById('selected-count').textContent = count;
+  document.getElementById('progress-label').textContent = `${count} из 10 предметов`;
+  document.getElementById('contract-progress').style.width = `${count * 10}%`;
+
+  const totalVal = selectedItems.reduce((sum, i) => sum + i.price, 0);
+  document.getElementById('contract-value').textContent = '$' + totalVal.toFixed(2);
+
+  const btn = document.getElementById('contract-btn');
+  if (count === MAX_SLOTS) {
+    btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
+    const resultVal = totalVal * (0.8 + Math.random() * 0.4);
+    document.getElementById('contract-result').textContent = '$' + resultVal.toFixed(2);
+    showResultPreview(resultVal);
+  } else {
+    btn.disabled = true; btn.style.opacity = '0.5'; btn.style.cursor = 'not-allowed';
+    document.getElementById('contract-result').textContent = '—';
+    if (count < MAX_SLOTS) {
+      document.getElementById('result-preview').innerHTML = `
+        <span style="font-size:40px;">🎁</span>
+        <span style="font-size:12px; font-weight:600; text-align:center;">
+          Добавьте ещё ${MAX_SLOTS - count} предмет(ов)
+        </span>`;
+    }
+  }
+}
+
+function showResultPreview(val) {
+  const rarities = ['Редкий', 'Эпический', 'Легендарный'];
+  const colors   = ['var(--rarity-rare)','var(--rarity-epic)','var(--rarity-legend)'];
+  const ri = val > 100 ? 2 : val > 40 ? 1 : 0;
+  document.getElementById('result-preview').innerHTML = `
+    <div style="width:80px; height:80px; border-radius:12px; background:linear-gradient(135deg,#1e2030,#2a2c3e);
+      border:2px solid ${colors[ri]}; box-shadow:0 0 20px ${colors[ri]}60;
+      display:flex; align-items:center; justify-content:center; font-size:36px;">🎁</div>
+    <div style="font-size:14px; font-weight:800; color:${colors[ri]};">${rarities[ri]}</div>
+    <div style="font-size:24px; font-weight:900; color:var(--gold);">$${val.toFixed(2)}</div>
+    <div style="font-size:11px; color:var(--text-secondary);">Примерная стоимость</div>
+  `;
+}
+
+function executeContract() {
+  if (selectedItems.length < MAX_SLOTS) return;
+  // Flash
+  const o = document.getElementById('flash-overlay');
+  o.style.display='block'; o.style.animation='caseOpenFlash 1.2s ease forwards';
+  setTimeout(()=>{o.style.display='none';o.style.animation='none';},1300);
+
+  setTimeout(()=>{
+    const resultItems = ['AK-47','AWP','M4A4','USP-S','Karambit','Butterfly Knife'];
+    const resultSkins = ['Neon Rider','Dragon Lore','Howl','Kill Confirmed','Doppler','Fade'];
+    const ri = Math.floor(Math.random()*resultItems.length);
+    document.getElementById('cr-item-name').textContent = resultItems[ri];
+    document.getElementById('cr-item-skin').textContent = resultSkins[ri];
+    document.getElementById('contract-result-modal').classList.add('open');
+    showToast('🎁 Контракт выполнен!','success');
+
+    selectedItems = [];
+    renderSlots();
+    updateContractUI();
+    document.querySelectorAll('#inv-pick-grid .mini-item').forEach(el=>{
+      el.style.opacity='1'; el.style.pointerEvents='';
+    });
+  },800);
+}
+</script>

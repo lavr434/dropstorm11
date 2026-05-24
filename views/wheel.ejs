@@ -1,0 +1,355 @@
+<%- include('partials/header', { page: 'wheel', pageTitle: 'Колесо Фортуны — DropStorm' }) %>
+
+<main class="page-content">
+  <div style="text-align:center; margin-bottom:28px;">
+    <h1 style="font-size:28px; font-weight:900; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">🎡 Колесо Фортуны</h1>
+    <p style="font-size:12px; font-weight:700; color:var(--gold); letter-spacing:2px; text-transform:uppercase;">Испытай свою удачу</p>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:40px; align-items:start; max-width:1100px; margin:0 auto;">
+
+    <!-- Left: info -->
+    <div>
+      <div class="glass" style="padding:24px; margin-bottom:16px;">
+        <div class="section-title">Правила</div>
+        <p style="font-size:13px; color:var(--text-secondary); line-height:1.7; margin-bottom:16px;">
+          Крутите колесо и выигрывайте ценные предметы и монеты. Одно вращение стоит <span style="color:var(--gold); font-weight:800;">$1.00</span>.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <% const sectors = [
+            { label:'$0.50',    color:'#4b9eff', chance:'30%' },
+            { label:'$1.00',    color:'#7b4bff', chance:'25%' },
+            { label:'$2.00',    color:'#b366ff', chance:'20%' },
+            { label:'$5.00',    color:'#ff7b42', chance:'12%' },
+            { label:'$10.00',   color:'#f5c542', chance:'8%'  },
+            { label:'$25.00',   color:'#22c55e', chance:'3%'  },
+            { label:'$100.00',  color:'#ef4444', chance:'1.5%'},
+            { label:'Jackpot!', color:'#fff',    chance:'0.5%'},
+          ]; %>
+          <% sectors.forEach(function(s) { %>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px;">
+            <div style="width:12px; height:12px; border-radius:50%; background:<%= s.color %>; box-shadow:0 0 8px <%= s.color %>; flex-shrink:0;"></div>
+            <span style="flex:1; font-weight:700; color:var(--text-primary);"><%= s.label %></span>
+            <span style="color:var(--text-secondary);"><%= s.chance %></span>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:20px;">
+        <div style="font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; color:var(--text-secondary);">Последние выигрыши</div>
+        <div style="display:flex; flex-direction:column; gap:8px;" id="wheel-history">
+          <div style="display:flex; justify-content:space-between; font-size:12px;">
+            <span style="color:var(--text-secondary);">Игрок123</span>
+            <span style="color:var(--gold); font-weight:800;">$25.00</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;">
+            <span style="color:var(--text-secondary);">ProGamer</span>
+            <span style="color:var(--green); font-weight:800;">$5.00</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px;">
+            <span style="color:var(--text-secondary);">Lucky777</span>
+            <span style="color:var(--rarity-epic); font-weight:800;">$100.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: Wheel -->
+    <div style="display:flex; flex-direction:column; align-items:center; gap:24px;">
+
+      <!-- Pointer -->
+      <div style="font-size:32px; color:var(--gold); filter:drop-shadow(0 0 16px var(--gold)); margin-bottom:-16px; position:relative; z-index:10;">▼</div>
+
+      <!-- Wheel canvas wrapper -->
+      <div style="position:relative; width:380px; height:380px;">
+        <!-- Outer glow ring -->
+        <div style="
+          position:absolute; inset:-12px; border-radius:50%;
+          background: conic-gradient(from 0deg, var(--orange), var(--gold), var(--rarity-epic), var(--rarity-rare), var(--orange));
+          filter: blur(16px); opacity:0.5; z-index:0;
+          animation: wheelGlowSpin 4s linear infinite;
+        "></div>
+
+        <canvas id="wheel-canvas" width="380" height="380"
+          style="border-radius:50%; position:relative; z-index:2;
+                 box-shadow: 0 0 40px rgba(245,197,66,0.3), inset 0 0 30px rgba(0,0,0,0.5);
+                 cursor:pointer;"
+        ></canvas>
+
+        <!-- Center hub -->
+        <button id="spin-btn" onclick="spinWheel()"
+          style="
+            position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+            width:90px; height:90px; border-radius:50%;
+            background: linear-gradient(135deg, var(--orange), var(--gold));
+            border:5px solid var(--bg-primary);
+            color:#0b0c14; font-family:inherit; font-weight:900; font-size:11px;
+            letter-spacing:1px; text-transform:uppercase; cursor:pointer; z-index:10;
+            box-shadow: 0 0 30px rgba(245,197,66,0.6), 0 0 60px rgba(245,197,66,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+          "
+          onmouseenter="this.style.transform='translate(-50%,-50%) scale(1.1)'; this.style.boxShadow='0 0 50px rgba(245,197,66,0.9), 0 0 80px rgba(245,197,66,0.4)'"
+          onmouseleave="this.style.transform='translate(-50%,-50%) scale(1)'; this.style.boxShadow='0 0 30px rgba(245,197,66,0.6), 0 0 60px rgba(245,197,66,0.2)'"
+        >КРУТИТЬ</button>
+      </div>
+
+      <!-- Spin cost -->
+      <div style="text-align:center;">
+        <div style="font-size:14px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Стоимость вращения</div>
+        <div style="font-size:24px; font-weight:900; color:var(--gold);">$1.00</div>
+      </div>
+
+      <!-- Spin counter -->
+      <div style="display:flex; gap:12px;">
+        <button class="btn btn-outline btn-sm" onclick="spinWheel()">1 раз</button>
+        <button class="btn btn-ghost btn-sm" onclick="spinWheelMulti(5)">5 раз ($5.00)</button>
+        <button class="btn btn-ghost btn-sm" onclick="spinWheelMulti(10)">10 раз ($10.00)</button>
+      </div>
+    </div>
+
+    <!-- Right: stats -->
+    <div>
+      <div class="glass" style="padding:24px; margin-bottom:16px; text-align:center;">
+        <div style="font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px;">Ваши вращения</div>
+        <div style="font-size:48px; font-weight:900; color:var(--gold); margin-bottom:4px;" id="total-spins">0</div>
+        <div style="font-size:12px; color:var(--text-secondary);">всего вращений</div>
+      </div>
+
+      <div class="glass" style="padding:24px; margin-bottom:16px; text-align:center;">
+        <div style="font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px;">Всего выиграно</div>
+        <div style="font-size:36px; font-weight:900; color:var(--green); margin-bottom:4px;" id="total-won">$0.00</div>
+        <div style="font-size:12px; color:var(--text-secondary);">за все время</div>
+      </div>
+
+      <div class="glass" style="padding:24px; text-align:center;">
+        <div style="font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--text-secondary); margin-bottom:8px;">Лучший выигрыш</div>
+        <div style="font-size:36px; font-weight:900; color:var(--rarity-epic); margin-bottom:4px;" id="best-win">$0.00</div>
+        <div style="font-size:12px; color:var(--text-secondary);">рекорд</div>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+</main>
+
+<%- include('partials/footer') %>
+
+<!-- Win modal -->
+<div class="modal-overlay" id="wheel-win-modal">
+  <div class="modal" style="text-align:center; max-width:400px;">
+    <div style="font-size:64px; margin-bottom:12px;" id="win-emoji">🎉</div>
+    <div style="font-size:14px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:8px;">Поздравляем!</div>
+    <div style="font-size:48px; font-weight:900; color:var(--gold); margin-bottom:8px;" id="win-amount">$0.00</div>
+    <div style="font-size:13px; color:var(--text-secondary); margin-bottom:24px;">начислено на баланс</div>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="btn btn-ghost" onclick="document.getElementById('wheel-win-modal').classList.remove('open')">Закрыть</button>
+      <button class="btn btn-gold" onclick="spinWheel(); document.getElementById('wheel-win-modal').classList.remove('open')">🎡 Ещё раз</button>
+    </div>
+  </div>
+</div>
+
+<div class="flash-overlay" id="flash-overlay" style="display:none;animation:none;"></div>
+
+<script>
+const WHEEL_SECTORS = [
+  { label:'$0.50',    value:0.50,   color:'#1a3a6e', border:'#4b9eff' },
+  { label:'$1.00',    value:1.00,   color:'#1a1060', border:'#7b4bff' },
+  { label:'$2.00',    value:2.00,   color:'#2a1060', border:'#b366ff' },
+  { label:'$5.00',    value:5.00,   color:'#3a1a08', border:'#ff7b42' },
+  { label:'$10.00',   value:10.00,  color:'#3a2a00', border:'#f5c542' },
+  { label:'$25.00',   value:25.00,  color:'#0a2a14', border:'#22c55e' },
+  { label:'$100.00',  value:100.00, color:'#2a0808', border:'#ef4444' },
+  { label:'JACKPOT!', value:500.00, color:'#1a1a00', border:'#ffffff' },
+];
+
+const WEIGHTS = [30, 25, 20, 12, 8, 3, 1.5, 0.5];
+const canvas  = document.getElementById('wheel-canvas');
+const ctx     = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height, CX = W/2, CY = H/2, R = W/2 - 10;
+
+let currentAngle = 0;
+let isSpinning   = false;
+let totalSpins   = 0;
+let totalWon     = 0;
+let bestWin      = 0;
+
+function drawWheel(angle) {
+  ctx.clearRect(0, 0, W, H);
+  const n    = WHEEL_SECTORS.length;
+  const step = (2 * Math.PI) / n;
+
+  // Outer ring
+  ctx.beginPath();
+  ctx.arc(CX, CY, R + 8, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(245,197,66,0.3)';
+  ctx.lineWidth   = 3;
+  ctx.stroke();
+
+  WHEEL_SECTORS.forEach((sector, i) => {
+    const startA = angle + i * step;
+    const endA   = startA + step;
+
+    // Fill
+    ctx.beginPath();
+    ctx.moveTo(CX, CY);
+    ctx.arc(CX, CY, R, startA, endA);
+    ctx.closePath();
+    ctx.fillStyle = sector.color;
+    ctx.fill();
+
+    // Border
+    ctx.strokeStyle = sector.border + '80';
+    ctx.lineWidth   = 1.5;
+    ctx.stroke();
+
+    // Glow on border
+    ctx.beginPath();
+    ctx.moveTo(CX, CY);
+    ctx.arc(CX, CY, R, startA, endA);
+    ctx.closePath();
+    ctx.shadowColor = sector.border;
+    ctx.shadowBlur  = 8;
+    ctx.strokeStyle = sector.border;
+    ctx.lineWidth   = 0.5;
+    ctx.stroke();
+    ctx.shadowBlur  = 0;
+
+    // Text
+    ctx.save();
+    ctx.translate(CX, CY);
+    ctx.rotate(startA + step / 2);
+    ctx.textAlign    = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle    = '#ffffff';
+    ctx.font         = 'bold 14px Montserrat, sans-serif';
+    ctx.shadowColor  = sector.border;
+    ctx.shadowBlur   = 6;
+    ctx.fillText(sector.label, R - 14, 0);
+    ctx.restore();
+  });
+
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(CX, CY, 46, 0, Math.PI * 2);
+  const grd = ctx.createRadialGradient(CX, CY, 0, CX, CY, 46);
+  grd.addColorStop(0, '#1a1c28');
+  grd.addColorStop(1, '#0b0c14');
+  ctx.fillStyle   = grd;
+  ctx.shadowColor = 'rgba(245,197,66,0.5)';
+  ctx.shadowBlur  = 15;
+  ctx.fill();
+  ctx.shadowBlur  = 0;
+  ctx.strokeStyle = 'rgba(245,197,66,0.4)';
+  ctx.lineWidth   = 2;
+  ctx.stroke();
+}
+
+function pickSector() {
+  const totalW = WEIGHTS.reduce((a,b) => a+b, 0);
+  let roll     = Math.random() * totalW;
+  for (let i = 0; i < WEIGHTS.length; i++) {
+    roll -= WEIGHTS[i];
+    if (roll <= 0) return i;
+  }
+  return 0;
+}
+
+function spinWheel() {
+  if (isSpinning) return;
+  isSpinning = true;
+  document.getElementById('spin-btn').textContent = '...';
+
+  const winIdx    = pickSector();
+  const sector    = WHEEL_SECTORS[winIdx];
+  const n         = WHEEL_SECTORS.length;
+  const step      = (2 * Math.PI) / n;
+
+  // Target: land pointer (top = -PI/2) at center of sector winIdx
+  const targetSectorCenter = winIdx * step + step / 2;
+  // We need: currentAngle + totalRotation + targetSectorCenter ≡ -Math.PI/2 (mod 2PI)
+  const pointer    = -Math.PI / 2;
+  const extraSpins = (5 + Math.floor(Math.random() * 5)) * 2 * Math.PI;
+  const targetAngle = pointer - targetSectorCenter - extraSpins;
+
+  const startAngle = currentAngle;
+  const delta      = targetAngle - startAngle;
+
+  const duration = 5000 + Math.random() * 2000;
+  const startTime = performance.now();
+
+  function easeOut(t) {
+    return 1 - Math.pow(1 - t, 4);
+  }
+
+  function animate(now) {
+    const t  = Math.min((now - startTime) / duration, 1);
+    const e  = easeOut(t);
+    currentAngle = startAngle + delta * e;
+    drawWheel(currentAngle);
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      currentAngle = targetAngle;
+      isSpinning   = false;
+      document.getElementById('spin-btn').textContent = 'КРУТИТЬ';
+
+      // Stats
+      totalSpins++;
+      totalWon += sector.value;
+      if (sector.value > bestWin) bestWin = sector.value;
+      document.getElementById('total-spins').textContent = totalSpins;
+      document.getElementById('total-won').textContent   = '$' + totalWon.toFixed(2);
+      document.getElementById('best-win').textContent    = '$' + bestWin.toFixed(2);
+
+      // Flash
+      const o = document.getElementById('flash-overlay');
+      o.style.display = 'block'; o.style.animation = 'caseOpenFlash 1s ease forwards';
+      setTimeout(() => { o.style.display='none'; o.style.animation='none'; }, 1100);
+
+      // Win modal
+      const isJackpot = sector.value >= 500;
+      document.getElementById('win-emoji').textContent   = isJackpot ? '🏆' : '🎉';
+      document.getElementById('win-amount').textContent  = '$' + sector.value.toFixed(2);
+      document.getElementById('win-amount').style.color  = isJackpot ? '#fff' : 'var(--gold)';
+      document.getElementById('wheel-win-modal').classList.add('open');
+      showToast(`🎡 Выиграно: ${sector.label}!`, 'success');
+
+      // Add to history
+      const hist = document.getElementById('wheel-history');
+      const div  = document.createElement('div');
+      div.style.cssText = 'display:flex; justify-content:space-between; font-size:12px;';
+      div.innerHTML = `<span style="color:var(--text-secondary);">Вы</span><span style="color:${sector.border}; font-weight:800;">${sector.label}</span>`;
+      hist.prepend(div);
+      if (hist.children.length > 6) hist.lastChild.remove();
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function spinWheelMulti(times) {
+  if (isSpinning) return;
+  let count = 0;
+  function next() {
+    if (count >= times) return;
+    count++;
+    spinWheel();
+    // Wait for spin to end before next
+    const check = setInterval(() => {
+      if (!isSpinning) {
+        clearInterval(check);
+        setTimeout(next, 800);
+      }
+    }, 100);
+  }
+  // Skip modals for multi
+  next();
+}
+
+// Draw initial wheel
+drawWheel(currentAngle);
+
+// Animate glow ring
+const style = document.createElement('style');
+style.textContent = '@keyframes wheelGlowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }';
+document.head.appendChild(style);
+</script>

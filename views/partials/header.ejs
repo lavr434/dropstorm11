@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DropStorm — <%= typeof pageTitle !== 'undefined' ? pageTitle : 'CS2 Кейсы' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <% if (typeof extraCss !== 'undefined') { %>
+    <link rel="stylesheet" href="<%= extraCss %>" />
+  <% } %>
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<div class="noise-overlay"></div>
+
+<div class="page-wrapper">
+
+<!-- ═══════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+
+    <!-- Logo -->
+    <a href="/" class="logo">
+      <span class="logo-text">
+        DROP<span class="logo-bolt">⚡</span><span class="logo-storm">STORM</span>
+      </span>
+    </a>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+      <ul>
+        <li><a href="/"           class="<%= page === 'home'      ? 'active' : '' %>"><span class="nav-icon">🎁</span> Кейсы</a></li>
+        <li><a href="/inventory"  class="<%= page === 'inventory'  ? 'active' : '' %>"><span class="nav-icon">🎒</span> Инвентарь</a></li>
+        <li><a href="/contracts"  class="<%= page === 'contracts'  ? 'active' : '' %>"><span class="nav-icon">📋</span> Контракты</a></li>
+        <li><a href="/upgrade"    class="<%= page === 'upgrade'    ? 'active' : '' %>"><span class="nav-icon">⚡</span> Апгрейд</a></li>
+        <li><a href="/wheel"      class="<%= page === 'wheel'      ? 'active' : '' %>"><span class="nav-icon">🎡</span> Колесо</a></li>
+        <li><a href="/quests"     class="<%= page === 'quests'     ? 'active' : '' %>"><span class="nav-icon">📋</span> Задания</a></li>
+        <li><a href="/settings"   class="<%= page === 'settings'   ? 'active' : '' %>"><span class="nav-icon">⚙️</span> Настройки</a></li>
+      </ul>
+    </nav>
+
+    <!-- Right side -->
+    <div class="header-right">
+
+      <!-- Online counter -->
+      <div class="online-badge">
+        <div class="online-dot"></div>
+        <div>
+          <div class="online-count" id="online-count"><%= typeof onlineCount !== 'undefined' ? onlineCount : Math.floor(Math.random()*(200-100+1))+100 %></div>
+          <div class="online-label">ОНЛАЙН</div>
+        </div>
+      </div>
+
+      <!-- Balance -->
+      <% if (typeof user !== 'undefined' && user) { %>
+      <div class="balance-btn" id="balance-btn">
+        <span class="balance-amount">$<%= (user.balance || 0).toFixed(2) %></span>
+        <button class="balance-add" onclick="window.location='/deposit'" title="Пополнить">+</button>
+      </div>
+      <% } %>
+
+      <!-- Notifications -->
+      <button class="header-btn" title="Уведомления">🔔</button>
+
+      <!-- Settings -->
+      <button class="header-btn" onclick="window.location='/settings'" title="Настройки">⚙️</button>
+
+      <!-- User / logout -->
+      <% if (typeof user !== 'undefined' && user) { %>
+      <div class="user-avatar" title="<%= user.username || 'Профиль' %>">
+        <% if (user.avatar) { %>
+          <img src="<%= user.avatar %>" alt="avatar" />
+        <% } else { %>
+          👤
+        <% } %>
+      </div>
+      <a href="/logout" class="header-btn" title="Выйти">🚪</a>
+      <% } else { %>
+      <a href="/login" class="btn btn-gold btn-sm">Войти</a>
+      <% } %>
+
+    </div><!-- /header-right -->
+  </div><!-- /header-inner -->
+</header>
+
+<!-- ═══════════════════════════════════════════
+     LIVE DROP TICKER
+═══════════════════════════════════════════ -->
+<div class="live-ticker">
+  <div class="live-ticker-inner">
+    <div class="live-ticker-label">
+      <span class="label-main">LIVE DROP</span>
+      <span class="label-sub">ТОП ДРОПЫ</span>
+    </div>
+    <div class="ticker-scroll-wrap">
+      <div class="ticker-track" id="ticker-track">
+        <!-- Items doubled for seamless loop -->
+        <% 
+          const tickerItems = typeof recentDrops !== 'undefined' ? recentDrops : [
+            { user: 'StormGuy',   gun: 'Karambit',       skin: 'Fade',            rarity: 'legend'   },
+            { user: 'ThunderX',   gun: 'AWP',            skin: 'Dragon Lore',     rarity: 'legend'   },
+            { user: 'Lightning',  gun: 'M4A4',           skin: 'Howl',            rarity: 'legend'   },
+            { user: 'VoltMaster', gun: 'Butterfly Knife', skin: 'Doppler',        rarity: 'legend'   },
+            { user: 'EcoRush',    gun: 'USP-S',          skin: 'Kill Confirmed',  rarity: 'epic'     },
+            { user: 'NeonFlash',  gun: 'AK-47',          skin: 'Neon Rider',      rarity: 'epic'     },
+            { user: 'SkyWalker',  gun: 'Sport Gloves',   skin: 'Vice',            rarity: 'rare'     },
+            { user: 'RageMode',   gun: 'Glock-18',       skin: 'Water Elemental', rarity: 'rare'     },
+            { user: 'FlashStorm', gun: 'M4A1-S',         skin: 'Printstream',     rarity: 'legend'   },
+            { user: 'DroppedIN',  gun: 'Desert Eagle',   skin: 'Blaze',           rarity: 'uncommon' },
+          ];
+          // Double for seamless infinite scroll
+          const doubled = [...tickerItems, ...tickerItems];
+        %>
+        <% doubled.forEach(function(d) { %>
+        <div class="ticker-item">
+          <div class="ticker-avatar">👤</div>
+          <div class="ticker-info">
+            <span class="ticker-user"><%= d.user %></span>
+            <span class="ticker-gun"><%= d.gun %></span>
+            <span class="ticker-skin-name rarity-<%= d.rarity %>"><%= d.skin %></span>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>

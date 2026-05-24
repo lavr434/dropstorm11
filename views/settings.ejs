@@ -1,0 +1,256 @@
+<%- include('partials/header', { page: 'settings', pageTitle: 'Настройки — DropStorm' }) %>
+
+<main class="page-content">
+  <h1 style="font-size:26px; font-weight:900; text-transform:uppercase; margin-bottom:24px;">⚙️ Настройки</h1>
+
+  <div class="settings-grid">
+
+    <!-- Profile -->
+    <div class="settings-section">
+      <div class="settings-section-title">👤 Профиль</div>
+
+      <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.06);">
+        <div style="width:64px; height:64px; border-radius:16px; background:linear-gradient(135deg,#2a2c3e,#1a1c28); border:2px solid var(--border-gold); display:flex; align-items:center; justify-content:center; font-size:28px;">👤</div>
+        <div>
+          <div style="font-size:16px; font-weight:800; margin-bottom:2px;"><%= typeof user !== 'undefined' && user ? user.username : 'Guest' %></div>
+          <div style="font-size:12px; color:var(--text-secondary);">Участник с 2024</div>
+          <button class="btn btn-outline btn-sm" style="margin-top:8px; font-size:10px;">Изменить аватар</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Никнейм</div><div class="settings-row-sub">Отображается другим игрокам</div></div>
+        <input type="text" class="form-input" value="<%= typeof user !== 'undefined' && user ? user.username : 'Player' %>" style="width:160px; padding:8px 12px; font-size:13px;" />
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Email</div><div class="settings-row-sub">Для уведомлений</div></div>
+        <input type="email" class="form-input" placeholder="your@email.com" style="width:200px; padding:8px 12px; font-size:13px;" />
+      </div>
+      <div style="margin-top:16px;">
+        <button class="btn btn-gold btn-sm" onclick="saveProfile()">💾 Сохранить</button>
+      </div>
+    </div>
+
+    <!-- Appearance -->
+    <div class="settings-section">
+      <div class="settings-section-title">🎨 Внешний вид</div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Анимации</div><div class="settings-row-sub">Включить все эффекты</div></div>
+        <div>
+          <input type="checkbox" id="toggle-animations" class="toggle-input" checked />
+          <label for="toggle-animations" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Частицы</div><div class="settings-row-sub">Золотые частицы при выигрыше</div></div>
+        <div>
+          <input type="checkbox" id="toggle-particles" class="toggle-input" checked />
+          <label for="toggle-particles" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Молнии на фоне</div><div class="settings-row-sub">Декоративные молнии</div></div>
+        <div>
+          <input type="checkbox" id="toggle-lightning" class="toggle-input" checked />
+          <label for="toggle-lightning" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Компактный режим</div><div class="settings-row-sub">Уменьшить карточки</div></div>
+        <div>
+          <input type="checkbox" id="toggle-compact" class="toggle-input" />
+          <label for="toggle-compact" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sound -->
+    <div class="settings-section">
+      <div class="settings-section-title">🔊 Звук</div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Звуки интерфейса</div><div class="settings-row-sub">Клики, уведомления</div></div>
+        <div>
+          <input type="checkbox" id="toggle-ui-sounds" class="toggle-input" checked />
+          <label for="toggle-ui-sounds" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Звук открытия</div><div class="settings-row-sub">Эффект при открытии кейса</div></div>
+        <div>
+          <input type="checkbox" id="toggle-open-sound" class="toggle-input" checked />
+          <label for="toggle-open-sound" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row" style="flex-direction:column; align-items:start; gap:12px;">
+        <div><div class="settings-row-label">Громкость</div></div>
+        <div style="width:100%; display:flex; align-items:center; gap:12px;">
+          <span style="font-size:16px;">🔈</span>
+          <input type="range" class="range-input" id="volume" min="0" max="100" value="70" style="flex:1;" />
+          <span id="volume-val" style="font-size:12px; font-weight:800; color:var(--gold); min-width:32px;">70%</span>
+        </div>
+      </div>
+
+      <div class="settings-row" style="flex-direction:column; align-items:start; gap:12px;">
+        <div><div class="settings-row-label">Громкость музыки</div></div>
+        <div style="width:100%; display:flex; align-items:center; gap:12px;">
+          <span style="font-size:16px;">🎵</span>
+          <input type="range" class="range-input" id="music-volume" min="0" max="100" value="30" style="flex:1;" />
+          <span id="music-volume-val" style="font-size:12px; font-weight:800; color:var(--gold); min-width:32px;">30%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="settings-section">
+      <div class="settings-section-title">🔔 Уведомления</div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Пуш-уведомления</div><div class="settings-row-sub">В браузере</div></div>
+        <div>
+          <input type="checkbox" id="toggle-push" class="toggle-input" />
+          <label for="toggle-push" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Ежедневный бонус</div><div class="settings-row-sub">Напоминание о бонусе</div></div>
+        <div>
+          <input type="checkbox" id="toggle-daily" class="toggle-input" checked />
+          <label for="toggle-daily" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Редкий дроп</div><div class="settings-row-sub">Уведомлять о легендарных</div></div>
+        <div>
+          <input type="checkbox" id="toggle-rare" class="toggle-input" checked />
+          <label for="toggle-rare" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Новости сайта</div><div class="settings-row-sub">Акции и обновления</div></div>
+        <div>
+          <input type="checkbox" id="toggle-news" class="toggle-input" />
+          <label for="toggle-news" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Currency & Language -->
+    <div class="settings-section">
+      <div class="settings-section-title">🌐 Язык и валюта</div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Язык интерфейса</div></div>
+        <select class="select-styled">
+          <option value="ru" selected>🇷🇺 Русский</option>
+          <option value="en">🇺🇸 English</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="tr">🇹🇷 Türkçe</option>
+        </select>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Валюта</div><div class="settings-row-sub">Отображение цен</div></div>
+        <select class="select-styled">
+          <option value="usd" selected>$ USD</option>
+          <option value="eur">€ EUR</option>
+          <option value="rub">₽ RUB</option>
+        </select>
+      </div>
+
+      <div style="margin-top:16px;">
+        <button class="btn btn-gold btn-sm" onclick="saveSettings()">💾 Сохранить</button>
+      </div>
+    </div>
+
+    <!-- Security -->
+    <div class="settings-section">
+      <div class="settings-section-title">🔒 Безопасность</div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Двухфакторная аутентификация</div></div>
+        <div>
+          <input type="checkbox" id="toggle-2fa" class="toggle-input" />
+          <label for="toggle-2fa" class="toggle-label">
+            <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div><div class="settings-row-label">Лимит ставки в день</div><div class="settings-row-sub">Ответственная игра</div></div>
+        <input type="number" class="form-input" placeholder="100" style="width:100px; padding:8px 12px; font-size:13px;" />
+      </div>
+
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="showToast('Пароль сброшен (демо)','success')">🔑 Сбросить пароль</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmDelete()">🗑️ Удалить аккаунт</button>
+      </div>
+    </div>
+
+  </div><!-- /settings-grid -->
+</main>
+
+<%- include('partials/footer') %>
+
+<script>
+// Volume sliders
+document.getElementById('volume').addEventListener('input', function() {
+  document.getElementById('volume-val').textContent = this.value + '%';
+});
+document.getElementById('music-volume').addEventListener('input', function() {
+  document.getElementById('music-volume-val').textContent = this.value + '%';
+});
+
+// Animation toggle
+document.getElementById('toggle-animations').addEventListener('change', function() {
+  document.body.classList.toggle('no-animations', !this.checked);
+});
+document.getElementById('toggle-lightning').addEventListener('change', function() {
+  const style = document.body.style;
+  style.setProperty('--lightning-opacity', this.checked ? '0.55' : '0');
+  document.body.style.setProperty('content', '');
+  // Hide pseudo-elements
+  const styleEl = document.getElementById('lightning-style') || document.createElement('style');
+  styleEl.id = 'lightning-style';
+  styleEl.textContent = this.checked ? '' : 'body::before, body::after { display: none !important; }';
+  document.head.appendChild(styleEl);
+});
+
+function saveProfile()  { showToast('✅ Профиль сохранён', 'success'); }
+function saveSettings() { showToast('✅ Настройки сохранены', 'success'); }
+function confirmDelete() {
+  if (confirm('Вы уверены? Это действие необратимо!')) {
+    showToast('Функция недоступна в демо-режиме', 'error');
+  }
+}
+</script>

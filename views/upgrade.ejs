@@ -1,0 +1,299 @@
+<%- include('partials/header', { page: 'upgrade', pageTitle: 'Апгрейд — DropStorm' }) %>
+
+<main class="page-content">
+
+  <%
+    const inventoryItems = typeof items !== 'undefined' ? items : [
+      { id:1,  gun:'★ Flip Knife',  skin:'Tiger Tooth',     rarity:'legendary', price:182.00, emoji:'🗡️' },
+      { id:2,  gun:'M4A4',          skin:'Howl',            rarity:'legendary', price:310.40, emoji:'🔫' },
+      { id:3,  gun:'AWP',           skin:'Dragon Lore',     rarity:'legendary', price:420.00, emoji:'🔫' },
+      { id:4,  gun:'AK-47',         skin:'Neon Rider',      rarity:'epic',      price:42.30,  emoji:'🔫' },
+      { id:5,  gun:'USP-S',         skin:'Kill Confirmed',  rarity:'epic',      price:95.20,  emoji:'🔫' },
+      { id:6,  gun:'Glock-18',      skin:'Water Elemental', rarity:'rare',      price:65.40,  emoji:'🔫' },
+      { id:7,  gun:'★ Karambit',    skin:'Fade',            rarity:'legendary', price:1201.00,emoji:'🗡️' },
+      { id:8,  gun:'M4A1-S',        skin:'Printstream',     rarity:'epic',      price:180.00, emoji:'🔫' },
+      { id:9,  gun:'Desert Eagle',  skin:'Blaze',           rarity:'epic',      price:135.60, emoji:'🔫' },
+      { id:10, gun:'P90',           skin:'Asiimov',         rarity:'uncommon',  price:28.80,  emoji:'🔫' },
+    ];
+  %>
+
+  <!-- Page title -->
+  <div style="text-align:center; margin-bottom:28px;">
+    <h1 style="font-size:28px; font-weight:900; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Апгрейд</h1>
+    <p style="font-size:12px; font-weight:700; color:var(--gold); letter-spacing:2px; text-transform:uppercase;">Улучшите скины</p>
+  </div>
+
+  <!-- ── Main upgrade area ── -->
+  <div class="upgrade-layout" id="upgrade-layout">
+
+    <!-- Your item panel -->
+    <div class="upgrade-panel" id="your-panel">
+      <div class="upgrade-panel-title">Ваш Предмет</div>
+      <button class="close-btn" id="clear-source-btn" onclick="clearSource()" style="display:none;">✕</button>
+      <div class="upgrade-item-display" id="source-display">
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:200px; gap:12px; color:var(--text-secondary);">
+          <span style="font-size:36px;">🎒</span>
+          <span style="font-size:13px; font-weight:600;">Выберите предмет из инвентаря</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center: chance ring + controls -->
+    <div class="upgrade-center">
+      <!-- Ring -->
+      <div class="upgrade-chance-ring" id="chance-ring">
+        <svg viewBox="0 0 180 180" width="180" height="180">
+          <circle class="upgrade-chance-ring-track" cx="90" cy="90" r="75"/>
+          <circle class="upgrade-chance-ring-fill" id="ring-fill" cx="90" cy="90" r="75"
+            stroke="url(#ring-grad)"
+            stroke-dasharray="471.24"
+            stroke-dashoffset="471.24"/>
+          <defs>
+            <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:var(--orange)"/>
+              <stop offset="100%" style="stop-color:var(--gold)"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="upgrade-chance-inner">
+          <div class="upgrade-chance-pct" id="chance-pct">—</div>
+          <div class="upgrade-chance-label">ШАНС УСПЕХА</div>
+          <div class="upgrade-chance-risk" id="chance-risk">Выберите предметы</div>
+        </div>
+      </div>
+
+      <!-- Multiplier tabs -->
+      <div>
+        <div style="font-size:11px; color:var(--text-secondary); text-align:center; margin-bottom:8px;">Множитель стоимости</div>
+        <div class="multiplier-tabs" id="multiplier-tabs">
+          <button class="multiplier-tab" data-mult="1.5">1.5x</button>
+          <button class="multiplier-tab active" data-mult="2">2x</button>
+          <button class="multiplier-tab" data-mult="5">5x</button>
+          <button class="multiplier-tab" data-mult="10">10x</button>
+        </div>
+      </div>
+
+      <!-- Upgrade button -->
+      <button class="btn btn-gold btn-lg" id="upgrade-btn" onclick="startUpgrade()" style="min-width:220px;">
+        ⚡ Улучшить предмет
+      </button>
+      <p class="upgrade-hint" id="upgrade-hint">Выберите предметы для апгрейда</p>
+
+      <button class="btn btn-ghost btn-sm" onclick="window.location='/inventory'">🎒 Выбрать предмет</button>
+    </div>
+
+    <!-- Target item panel -->
+    <div class="upgrade-panel" id="target-panel">
+      <div class="upgrade-panel-title">Целевой Предмет</div>
+      <button class="close-btn" id="clear-target-btn" onclick="clearTarget()" style="display:none;">✕</button>
+      <div class="upgrade-item-display" id="target-display">
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:200px; gap:12px; color:var(--text-secondary);">
+          <span style="font-size:36px;">🎯</span>
+          <span style="font-size:13px; font-weight:600;">Целевой предмет не выбран</span>
+        </div>
+      </div>
+      <div style="margin-top:16px; text-align:center;">
+        <button class="btn btn-outline btn-sm btn-full" onclick="pickTarget()">⚙️ Выбрать предмет</button>
+        <div style="font-size:10px; color:var(--text-secondary); margin-top:6px;">Можно выбрать из инвентаря</div>
+      </div>
+    </div>
+  </div><!-- /upgrade-layout -->
+
+  <!-- ══ MY INVENTORY (mini) ══ -->
+  <div class="mini-inventory" style="margin-top:40px;">
+    <div class="mini-inv-header">
+      <div class="mini-inv-title">Мой Инвентарь</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select class="select-styled" style="font-size:11px; padding:6px 24px 6px 10px;">
+          <option>Стоимость ↓</option>
+          <option>Стоимость ↑</option>
+        </select>
+      </div>
+    </div>
+    <div class="mini-inv-grid" id="my-inv-grid">
+      <% inventoryItems.forEach(function(item) { %>
+      <div class="mini-item" onclick="selectSource(<%= JSON.stringify(item) %>)">
+        <div style="font-size:9px; color:var(--gold); font-weight:800; text-align:right; margin-bottom:2px;">$<%= item.price.toFixed(2) %></div>
+        <div class="mi-ph"><%= item.emoji || '🔫' %></div>
+        <div class="mi-price">$<%= item.price.toFixed(2) %></div>
+        <div class="mi-name"><%= item.skin %></div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- ══ POSSIBLE WIN (mini) ══ -->
+  <div class="mini-inventory" style="margin-top:32px;">
+    <div class="mini-inv-header">
+      <div class="mini-inv-title">Возможный Выигрыш</div>
+    </div>
+    <div class="mini-inv-grid" id="possible-win-grid">
+      <% inventoryItems.forEach(function(item) { %>
+      <div class="mini-item" onclick="selectTarget(<%= JSON.stringify(item) %>)">
+        <div style="font-size:9px; color:var(--gold); font-weight:800; text-align:right; margin-bottom:2px;">$<%= item.price.toFixed(2) %></div>
+        <div class="mi-ph"><%= item.emoji || '🔫' %></div>
+        <div class="mi-price">$<%= item.price.toFixed(2) %></div>
+        <div class="mi-name"><%= item.skin %></div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- Bottom info -->
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:24px; padding:14px 20px; background:rgba(255,123,66,0.06); border:1px solid rgba(255,123,66,0.2); border-radius:var(--radius); font-size:12px; color:var(--text-secondary);">
+    <span>⚠️ Апгрейд — это риск! В случае неудачи вы потеряете свой предмет.</span>
+    <button class="btn btn-ghost btn-sm">ℹ️ Как работает апгрейд</button>
+  </div>
+
+</main>
+<%- include('partials/footer') %>
+
+<!-- Result modal -->
+<div class="modal-overlay" id="result-modal">
+  <div class="modal" style="text-align:center;">
+    <div class="modal-header" style="justify-content:center; border-bottom:none;">
+      <span class="modal-title" id="result-title">Результат</span>
+    </div>
+    <div style="font-size:64px; margin: 16px 0;" id="result-emoji"></div>
+    <div style="font-size:18px; font-weight:900; margin-bottom:8px;" id="result-text"></div>
+    <div style="font-size:13px; color:var(--text-secondary); margin-bottom:24px;" id="result-sub"></div>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button class="btn btn-ghost" onclick="closeModal('result-modal')">Закрыть</button>
+      <button class="btn btn-gold" onclick="closeModal('result-modal')">⚡ Ещё раз</button>
+    </div>
+  </div>
+</div>
+
+<div class="flash-overlay" id="flash-overlay" style="display:none; animation:none;"></div>
+
+<script>
+let sourceItem = null;
+let targetItem = null;
+let multiplier = 2;
+
+// Multiplier tabs
+document.querySelectorAll('.multiplier-tab').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.multiplier-tab').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    multiplier = parseFloat(this.dataset.mult);
+    recalcChance();
+  });
+});
+
+function selectSource(item) {
+  sourceItem = item;
+  document.getElementById('clear-source-btn').style.display = 'flex';
+  document.getElementById('source-display').innerHTML = `
+    <div class="upgrade-item-img" style="margin-bottom:12px;">${item.emoji||'🔫'}</div>
+    <div style="font-size:13px; font-weight:600; color:var(--text-secondary);">★ ${item.gun}</div>
+    <div class="upgrade-item-skin">${item.skin}</div>
+    <div class="upgrade-item-price">$${item.price.toFixed(2)}</div>
+  `;
+  // Mark selected in grid
+  document.querySelectorAll('#my-inv-grid .mini-item').forEach(el => el.classList.remove('selected'));
+  event && event.currentTarget && event.currentTarget.classList && event.currentTarget.classList.add('selected');
+  recalcChance();
+}
+
+function clearSource() {
+  sourceItem = null;
+  document.getElementById('clear-source-btn').style.display = 'none';
+  document.getElementById('source-display').innerHTML = `
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:200px; gap:12px; color:var(--text-secondary);">
+      <span style="font-size:36px;">🎒</span>
+      <span style="font-size:13px; font-weight:600;">Выберите предмет из инвентаря</span>
+    </div>`;
+  recalcChance();
+}
+
+function selectTarget(item) {
+  targetItem = item;
+  document.getElementById('clear-target-btn').style.display = 'flex';
+  document.getElementById('target-display').innerHTML = `
+    <div class="upgrade-item-img" style="margin-bottom:12px;">${item.emoji||'🔫'}</div>
+    <div style="font-size:13px; font-weight:600; color:var(--text-secondary);">★ ${item.gun}</div>
+    <div class="upgrade-item-skin">${item.skin}</div>
+    <div class="upgrade-item-price" style="color:var(--gold);">$${item.price.toFixed(2)}</div>
+  `;
+  recalcChance();
+}
+
+function clearTarget() {
+  targetItem = null;
+  document.getElementById('clear-target-btn').style.display = 'none';
+  document.getElementById('target-display').innerHTML = `
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:200px; gap:12px; color:var(--text-secondary);">
+      <span style="font-size:36px;">🎯</span>
+      <span style="font-size:13px; font-weight:600;">Целевой предмет не выбран</span>
+    </div>`;
+  recalcChance();
+}
+
+function pickTarget() { showToast('Выберите предмет из раздела ниже', 'success'); }
+
+function recalcChance() {
+  const pctEl   = document.getElementById('chance-pct');
+  const riskEl  = document.getElementById('chance-risk');
+  const fillEl  = document.getElementById('ring-fill');
+  const hintEl  = document.getElementById('upgrade-hint');
+  const circumf = 2 * Math.PI * 75; // r=75
+
+  if (!sourceItem) {
+    pctEl.textContent = '—'; riskEl.textContent = 'Выберите предметы';
+    fillEl.style.strokeDashoffset = circumf; return;
+  }
+  const srcPrice = sourceItem.price;
+  const tgtPrice = targetItem ? targetItem.price : srcPrice * multiplier;
+  const chance   = Math.min(95, Math.max(2, (srcPrice / tgtPrice) * 100));
+  const pct      = chance.toFixed(2);
+
+  pctEl.textContent = pct + '%';
+  riskEl.className  = 'upgrade-chance-risk';
+  if (chance >= 60)      { riskEl.textContent = 'ВЫСОКИЙ ШАНС'; riskEl.classList.add('high'); }
+  else if (chance >= 30) { riskEl.textContent = 'СРЕДНИЙ ШАНС'; riskEl.classList.add('medium'); }
+  else                   { riskEl.textContent = 'НИЗКИЙ ШАНС';  riskEl.classList.add('low'); }
+
+  const offset = circumf - (chance / 100) * circumf;
+  fillEl.style.strokeDashoffset = offset;
+
+  const minVal = (tgtPrice * 0.9).toFixed(2);
+  const maxVal = (tgtPrice * 1.1).toFixed(2);
+  hintEl.textContent = `Вы получите предмет стоимостью от $${minVal} до $${maxVal}`;
+}
+
+function startUpgrade() {
+  if (!sourceItem) { showToast('Выберите предмет для апгрейда!', 'error'); return; }
+
+  const tgtPrice = targetItem ? targetItem.price : sourceItem.price * multiplier;
+  const chance   = Math.min(95, Math.max(2, (sourceItem.price / tgtPrice) * 100));
+  const roll     = Math.random() * 100;
+  const won      = roll <= chance;
+
+  // Flash
+  const o = document.getElementById('flash-overlay');
+  o.style.display = 'block'; o.style.animation = 'caseOpenFlash 1.2s ease forwards';
+  setTimeout(() => { o.style.display='none'; o.style.animation='none'; }, 1300);
+
+  setTimeout(() => {
+    const modal = document.getElementById('result-modal');
+    if (won) {
+      document.getElementById('result-title').textContent = '🎉 Апгрейд успешен!';
+      document.getElementById('result-emoji').textContent = '🏆';
+      document.getElementById('result-text').innerHTML = `<span style="color:var(--gold)">+$${(tgtPrice - sourceItem.price).toFixed(2)}</span>`;
+      document.getElementById('result-sub').textContent = targetItem ? `Получен: ${targetItem.gun} | ${targetItem.skin}` : 'Предмет улучшен!';
+      showToast('🎉 Апгрейд успешен!', 'success');
+    } else {
+      document.getElementById('result-title').textContent = '💀 Апгрейд провален';
+      document.getElementById('result-emoji').textContent = '💔';
+      document.getElementById('result-text').innerHTML = `<span style="color:var(--red)">Предмет потерян</span>`;
+      document.getElementById('result-sub').textContent = `${sourceItem.gun} | ${sourceItem.skin} утрачен`;
+      showToast('❌ Не повезло — предмет потерян', 'error');
+    }
+    modal.classList.add('open');
+    clearSource();
+  }, 700);
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+</script>

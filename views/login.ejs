@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Войти — DropStorm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .auth-bg-particles { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+    .particle {
+      position:absolute; border-radius:50%;
+      background: radial-gradient(circle, rgba(245,197,66,0.8), transparent);
+      animation: floatParticle linear infinite;
+    }
+    @keyframes floatParticle {
+      0%   { transform: translateY(100vh) scale(0); opacity:0; }
+      10%  { opacity:0.6; }
+      90%  { opacity:0.4; }
+      100% { transform: translateY(-20px) scale(1.5); opacity:0; }
+    }
+  </style>
+</head>
+<body>
+<div class="noise-overlay"></div>
+
+<!-- Animated background -->
+<div class="auth-bg-particles" id="particles"></div>
+<!-- Lightning sides -->
+<div style="position:fixed; left:0; top:0; bottom:0; width:180px; pointer-events:none; z-index:0; opacity:0.5;">
+  <svg width="180" height="100%" viewBox="0 0 180 900" preserveAspectRatio="xMidYMid slice">
+    <path d="M120 0 L70 200 L130 200 L50 500 L120 500 L20 900" stroke="#b366ff" stroke-width="2" fill="none" opacity="0.7"/>
+    <path d="M150 100 L90 300 L140 300 L40 700 L110 700 L10 900" stroke="#4b9eff" stroke-width="1.5" fill="none" opacity="0.4"/>
+  </svg>
+</div>
+<div style="position:fixed; right:0; top:0; bottom:0; width:180px; pointer-events:none; z-index:0; opacity:0.5;">
+  <svg width="180" height="100%" viewBox="0 0 180 900" preserveAspectRatio="xMidYMid slice">
+    <path d="M60 0 L110 200 L50 200 L130 500 L60 500 L160 900" stroke="#b366ff" stroke-width="2" fill="none" opacity="0.7"/>
+    <path d="M30 100 L90 300 L40 300 L140 700 L70 700 L170 900" stroke="#4b9eff" stroke-width="1.5" fill="none" opacity="0.4"/>
+  </svg>
+</div>
+
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Logo -->
+    <div class="auth-logo">
+      <a href="/" style="text-decoration:none;">
+        <span class="logo-text" style="font-size:32px;">
+          DROP<span class="logo-bolt">⚡</span><span class="logo-storm">STORM</span>
+        </span>
+      </a>
+    </div>
+
+    <h2 class="auth-title">С возвращением!</h2>
+    <p class="auth-sub">Войдите, чтобы открывать кейсы и получать дропы</p>
+
+    <!-- Steam login (primary) -->
+    <a href="/auth/steam" class="btn btn-full" style="
+      background: linear-gradient(135deg, #1b2838, #2a475e);
+      border:1px solid rgba(100,150,200,0.3); color:#c6d4df;
+      padding:14px; font-size:14px; font-weight:700; letter-spacing:0.5px; border-radius:var(--radius);
+      display:flex; align-items:center; justify-content:center; gap:10px; text-decoration:none;
+      transition: all 0.25s; margin-bottom:16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    ">
+      <svg width="24" height="24" viewBox="0 0 233 233" fill="#c6d4df">
+        <path d="M116.5 0C52.2 0 0 52.2 0 116.5c0 50.7 32.4 94 78.1 110L116.5 116l38.4 110.5C200.6 210.5 233 167.2 233 116.5 233 52.2 180.8 0 116.5 0z"/>
+      </svg>
+      Войти через Steam
+    </a>
+
+    <div class="auth-divider">или</div>
+
+    <!-- Email form -->
+    <form action="/login" method="POST">
+      <div class="form-group">
+        <label class="form-label">Логин или Email</label>
+        <input type="text" name="username" class="form-input" placeholder="Введите логин" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Пароль</label>
+        <input type="password" name="password" class="form-input" placeholder="Введите пароль" required />
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; font-size:12px;">
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--text-secondary);">
+          <input type="checkbox" style="accent-color:var(--gold);" /> Запомнить меня
+        </label>
+        <a href="/forgot" style="color:var(--gold); text-decoration:none; font-weight:700;">Забыл пароль?</a>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:10px 14px; font-size:13px; color:var(--red); margin-bottom:16px;">
+          ❌ <%= error %>
+        </div>
+      <% } %>
+
+      <button type="submit" class="btn btn-gold btn-full btn-lg">⚡ Войти</button>
+    </form>
+
+    <div class="auth-switch">
+      Нет аккаунта? <a href="/register">Зарегистрироваться</a>
+    </div>
+
+    <!-- Demo login -->
+    <div style="margin-top:16px; text-align:center;">
+      <a href="/demo" style="font-size:11px; color:var(--text-secondary); text-decoration:none; border-bottom:1px dashed rgba(255,255,255,0.2);">
+        🎮 Войти как гость (демо)
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Floating particles
+const container = document.getElementById('particles');
+for (let i = 0; i < 20; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 6 + 2;
+  p.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%;
+    animation-duration:${6+Math.random()*8}s;
+    animation-delay:${-Math.random()*10}s;
+    opacity:${0.3+Math.random()*0.4};
+  `;
+  container.appendChild(p);
+}
+</script>
+</body>
+</html>
